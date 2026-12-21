@@ -4,31 +4,36 @@
 
   // Static fallback used when GitHub API is unreachable or rate-limited.
   const FALLBACK_RELEASE = {
-    tag_name: "v1.0.9-beta",
-    name: "ModdyLauncher v1.0.9-beta",
-    prerelease: true,
-    published_at: "2026-12-20T13:12:00Z",
-    html_url: `https://github.com/${REPO}/releases/tag/v1.0.9-beta`,
+    tag_name: "v1.1.0",
+    name: "ModdyLauncher v1.1.0",
+    prerelease: false,
+    published_at: "2026-12-21T01:18:22Z",
+    html_url: `https://github.com/${REPO}/releases/tag/v1.1.0`,
     assets: [
       {
-        name: "ModdyLauncher-1.0.9.msi",
-        size: 87737341,
-        browser_download_url: `https://github.com/${REPO}/releases/download/v1.0.9-beta/ModdyLauncher-1.0.9.msi`,
+        name: "ModdyLauncher-1.1.0.msi",
+        size: 88712338,
+        browser_download_url: `https://github.com/${REPO}/releases/download/v1.1.0/ModdyLauncher-1.1.0.msi`,
       },
       {
         name: "ModdyLauncher-windows-x64.zip",
-        size: 87214375,
-        browser_download_url: `https://github.com/${REPO}/releases/download/v1.0.9-beta/ModdyLauncher-windows-x64.zip`,
+        size: 88185243,
+        browser_download_url: `https://github.com/${REPO}/releases/download/v1.1.0/ModdyLauncher-windows-x64.zip`,
       },
       {
-        name: "moddylauncher_1.0.9_amd64.deb",
-        size: 81152782,
-        browser_download_url: `https://github.com/${REPO}/releases/download/v1.0.9-beta/moddylauncher_1.0.9_amd64.deb`,
+        name: "moddylauncher_1.1.0_amd64.deb",
+        size: 82150452,
+        browser_download_url: `https://github.com/${REPO}/releases/download/v1.1.0/moddylauncher_1.1.0_amd64.deb`,
+      },
+      {
+        name: "ModdyLauncher-Linux-x86_64.AppImage",
+        size: 89819640,
+        browser_download_url: `https://github.com/${REPO}/releases/download/v1.1.0/ModdyLauncher-Linux-x86_64.AppImage`,
       },
       {
         name: "ModdyLauncher-linux-x64.tar.gz",
-        size: 91773391,
-        browser_download_url: `https://github.com/${REPO}/releases/download/v1.0.9-beta/ModdyLauncher-linux-x64.tar.gz`,
+        size: 92739461,
+        browser_download_url: `https://github.com/${REPO}/releases/download/v1.1.0/ModdyLauncher-linux-x64.tar.gz`,
       },
     ],
   };
@@ -71,11 +76,11 @@
     if (lower.endsWith(".deb")) {
       return { os: "linux", label: "Paquete Debian / Ubuntu (.deb)", recommended: true, order: 1 };
     }
-    if (lower.includes("linux") && (lower.endsWith(".tar.gz") || lower.endsWith(".tgz"))) {
-      return { os: "linux", label: "Portable Linux (.tar.gz)", recommended: false, order: 2 };
-    }
     if (lower.endsWith(".appimage")) {
-      return { os: "linux", label: "Linux AppImage", recommended: false, order: 3 };
+      return { os: "linux", label: "Linux AppImage (.AppImage)", recommended: false, order: 2 };
+    }
+    if (lower.includes("linux") && (lower.endsWith(".tar.gz") || lower.endsWith(".tgz"))) {
+      return { os: "linux", label: "Portable Linux (.tar.gz)", recommended: false, order: 3 };
     }
     return null;
   }
@@ -122,7 +127,7 @@
   }
 
   function renderRelease(release, fromLiveApi) {
-    const tag = release.tag_name || "v1.0.9-beta";
+    const tag = release.tag_name || "v1.1.0";
     const dateStr = formatDateEs(release.published_at);
 
     const heroBadge = document.getElementById("hero-version-badge");
@@ -133,7 +138,10 @@
 
     if (heroBadge) heroBadge.textContent = tag;
     if (releaseTag) releaseTag.textContent = tag;
-    if (releaseType) releaseType.textContent = release.prerelease ? "PRE-RELEASE" : "ESTABLE";
+    if (releaseType) {
+      releaseType.textContent = release.prerelease ? "PRE-RELEASE" : "ESTABLE";
+      releaseType.className = `badge ${release.prerelease ? "badge-neutral" : "badge-ready"}`;
+    }
     if (releaseDate && dateStr) releaseDate.textContent = `Publicado: ${dateStr}`;
     if (syncStatus) {
       syncStatus.innerHTML = `<span class="status-dot"></span>${
@@ -194,7 +202,6 @@
   }
 
   async function loadLatestRelease() {
-    // Render fallback immediately so the UI is instant
     renderRelease(FALLBACK_RELEASE, false);
 
     try {
@@ -214,32 +221,56 @@
     }
   }
 
-  function initThemeSwitcher() {
-    const saved = localStorage.getItem("moddy-theme");
-    const buttons = document.querySelectorAll("[data-theme-btn]");
+  function initPersonalization() {
+    const accentButtons = document.querySelectorAll("[data-accent-btn]");
+    const oledBtn = document.getElementById("oled-toggle");
 
-    function applyTheme(theme) {
-      document.documentElement.setAttribute("data-theme", theme);
-      buttons.forEach((btn) => {
-        btn.classList.toggle("active", btn.getAttribute("data-theme-btn") === theme);
+    function applyAccent(accent) {
+      document.documentElement.setAttribute("data-accent", accent);
+      accentButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-accent-btn") === accent);
       });
       try {
-        localStorage.setItem("moddy-theme", theme);
+        localStorage.setItem("moddy-accent", accent);
       } catch {
         // Ignore storage errors
       }
     }
 
-    if (saved) applyTheme(saved);
+    function applyOled(enabled) {
+      document.documentElement.setAttribute("data-oled", enabled ? "true" : "false");
+      if (oledBtn) oledBtn.setAttribute("aria-pressed", enabled ? "true" : "false");
+      try {
+        localStorage.setItem("moddy-oled", enabled ? "true" : "false");
+      } catch {
+        // Ignore storage errors
+      }
+    }
 
-    buttons.forEach((btn) => {
+    try {
+      const savedAccent = localStorage.getItem("moddy-accent");
+      if (savedAccent) applyAccent(savedAccent);
+      const savedOled = localStorage.getItem("moddy-oled");
+      if (savedOled === "true") applyOled(true);
+    } catch {
+      // Ignore storage errors
+    }
+
+    accentButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
-        const theme = btn.getAttribute("data-theme-btn");
-        if (theme) applyTheme(theme);
+        const accent = btn.getAttribute("data-accent-btn");
+        if (accent) applyAccent(accent);
       });
     });
+
+    if (oledBtn) {
+      oledBtn.addEventListener("click", () => {
+        const isOn = document.documentElement.getAttribute("data-oled") === "true";
+        applyOled(!isOn);
+      });
+    }
   }
 
-  initThemeSwitcher();
+  initPersonalization();
   loadLatestRelease();
 })();
