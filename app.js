@@ -425,32 +425,6 @@
       tab.addEventListener("click", () => selectInstallOs(tab.getAttribute("data-install-os")));
     });
 
-    // Universal Quick Install tabs (auto-select Windows vs Linux/macOS)
-    const univTabs = document.querySelectorAll("[data-universal-os]");
-    const univPanels = document.querySelectorAll("[data-universal-panel]");
-
-    function selectUniversalOs(target) {
-      const resolved = target === "windows" ? "windows" : "unix";
-      univTabs.forEach((t) => {
-        const active = t.getAttribute("data-universal-os") === resolved;
-        t.classList.toggle("active", active);
-        t.setAttribute("aria-selected", active ? "true" : "false");
-      });
-      univPanels.forEach((p) => {
-        p.hidden = p.getAttribute("data-universal-panel") !== resolved;
-      });
-    }
-
-    selectUniversalOs(client.os === "windows" ? "windows" : "unix");
-    const univSub = document.getElementById("universal-subtitle");
-    if (univSub && ["windows", "linux", "macos"].includes(client.os)) {
-      univSub.textContent = `Detectamos ${client.label}. Copia y ejecuta el comando para instalar o actualizar ModdyLauncher.`;
-    }
-
-    univTabs.forEach((tab) => {
-      tab.addEventListener("click", () => selectUniversalOs(tab.getAttribute("data-universal-os")));
-    });
-
     // 1-click copy buttons
     document.querySelectorAll("[data-copy-target]").forEach((btn) => {
       btn.addEventListener("click", async () => {

@@ -624,8 +624,14 @@ code {
   white-space: nowrap;
 }
 
-.universal-alt {
-  margin-top: 0.9rem;
+.universal-note {
+  margin: 0.85rem 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.universal-note strong {
+  color: var(--text);
 }
 
 .universal-actions {
