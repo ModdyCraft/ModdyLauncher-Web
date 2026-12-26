@@ -605,6 +605,48 @@ code {
 
 .copy-btn:hover { background: var(--surface-hover); }
 
+/* Universal Quick Install */
+.universal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem 1.75rem;
+}
+
+.code-box-lg {
+  margin-top: 0;
+  padding: 0.85rem 1rem;
+  border-color: var(--border-strong);
+}
+
+.code-box-lg code {
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.universal-alt {
+  margin-top: 0.9rem;
+}
+
+.universal-actions {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.universal-highlights {
+  margin: 1.25rem 0 0;
+  padding: 1.15rem 0 0 1.2rem;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.55rem 1.5rem;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
 /* Community */
 .community-section { border-bottom: none; }
 
@@ -661,7 +703,8 @@ code {
 
 @media (max-width: 680px) {
   .nav-links, .nav-ext { display: none; }
-  .features-grid { grid-template-columns: 1fr; }
+  .features-grid,
+  .universal-highlights { grid-template-columns: 1fr; }
   .preview-body { grid-template-columns: 1fr; }
   .preview-nav {
     border-right: none;

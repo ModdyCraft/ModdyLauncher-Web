@@ -211,6 +211,71 @@
       </div>
     </section>
 
+    <!-- Universal Quick Install (curl / PowerShell) -->
+    <section id="quick-install" class="section">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <h2>Instalación rápida (Universal)</h2>
+            <p id="universal-subtitle">Instala o actualiza ModdyLauncher con un solo comando desde la terminal.</p>
+          </div>
+
+          <div class="os-tabs" role="tablist" aria-label="Comando universal por sistema operativo">
+            <button type="button" class="os-tab active" data-universal-os="unix" role="tab" aria-selected="true">Linux / macOS</button>
+            <button type="button" class="os-tab" data-universal-os="windows" role="tab" aria-selected="false">Windows (PowerShell)</button>
+          </div>
+        </div>
+
+        <div class="universal-card">
+          <!-- Linux / macOS command -->
+          <div class="universal-panel" data-universal-panel="unix">
+            <div class="code-box code-box-lg">
+              <code id="cmd-universal-unix">curl -fsSL https://moddycraft.github.io/ModdyLauncher-Web/install.sh | bash</code>
+              <button type="button" class="copy-btn" data-copy-target="cmd-universal-unix">Copiar</button>
+            </div>
+            <div class="universal-actions">
+              <a href="./install.sh" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                Ver código del script (install.sh)
+              </a>
+              <a id="source-unix-github" href="https://github.com/ModdyCraft/ModdyLauncher-Web/blob/main/install.sh" target="_blank" rel="noopener noreferrer" class="text-link">
+                Auditar en GitHub →
+              </a>
+            </div>
+          </div>
+
+          <!-- Windows PowerShell command -->
+          <div class="universal-panel" data-universal-panel="windows" hidden>
+            <div class="code-box code-box-lg">
+              <code id="cmd-universal-win">irm https://moddycraft.github.io/ModdyLauncher-Web/install.ps1 | iex</code>
+              <button type="button" class="copy-btn" data-copy-target="cmd-universal-win">Copiar</button>
+            </div>
+            <div class="universal-alt">
+              <span class="mono">O con curl (descargar y ejecutar):</span>
+              <div class="code-box">
+                <code id="cmd-universal-win-curl">curl -fsSL https://moddycraft.github.io/ModdyLauncher-Web/install.ps1 -o install.ps1 &amp;&amp; powershell -ExecutionPolicy Bypass -File install.ps1</code>
+                <button type="button" class="copy-btn" data-copy-target="cmd-universal-win-curl">Copiar</button>
+              </div>
+            </div>
+            <div class="universal-actions">
+              <a href="./install.ps1" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                Ver código del script (install.ps1)
+              </a>
+              <a id="source-win-github" href="https://github.com/ModdyCraft/ModdyLauncher-Web/blob/main/install.ps1" target="_blank" rel="noopener noreferrer" class="text-link">
+                Auditar en GitHub →
+              </a>
+            </div>
+          </div>
+
+          <ul class="universal-highlights" aria-label="Qué hace el script">
+            <li>Detecta tu SO y arquitectura y descarga el paquete portable más reciente.</li>
+            <li>Compara tu versión instalada y actualiza solo si hay una nueva versión.</li>
+            <li>Conserva intactos tus mundos, instancias y configuraciones de usuario.</li>
+            <li>Avisa y pide confirmación antes de cerrar la app o solicitar permisos elevados.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <!-- Downloads Matrix -->
     <section id="downloads" class="section">
       <div class="container">

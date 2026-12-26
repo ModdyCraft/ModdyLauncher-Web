@@ -4,6 +4,8 @@
  */
 window.MODDY_CONFIG = {
   repo: "ModdyCraft/ModdyLauncher",
+  webRepo: "ModdyCraft/ModdyLauncher-Web",
+  siteUrl: "https://moddycraft.github.io/ModdyLauncher-Web",
   discordUrl: "https://discord.gg/7as4nD5aU6",
   cacheKey: "moddylauncher_github_cache_v2",
   cacheTtlMs: 15 * 60 * 1000, // 15 minutes
