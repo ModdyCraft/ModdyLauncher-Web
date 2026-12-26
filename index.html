@@ -1,17 +1,16 @@
 <!DOCTYPE html>
-<html lang="es" data-oled="false">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ModdyLauncher — Launcher Open Source de Minecraft para Windows y Linux</title>
-  <meta name="description" content="ModdyLauncher v1.1.0: launcher gratuito y open source para Minecraft con diseño inspirado en Epic Games Store, soporte multi-loader, visor 3D de skins, modo Sandbox y personalización OLED." />
-  <meta name="theme-color" content="#121212" />
+  <title>ModdyLauncher — Launcher Open Source de Minecraft</title>
+  <meta name="description" content="ModdyLauncher: launcher gratuito y open source para Minecraft en Windows, Linux y macOS. Multi-loader, Modrinth, CurseForge, .mrpack, visor 3D de skins y consola integrada." />
+  <meta name="theme-color" content="#000000" />
 
-  <!-- Open Graph / Social -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="ModdyLauncher — Launcher Open Source de Minecraft" />
-  <meta property="og:description" content="Interfaz moderna inspirada en Epic Games Launcher, soporte para Fabric, Forge, NeoForge y Quilt, visor 3D de skins y lanzamientos en Sandbox." />
-  <meta property="og:image" content="./assets/hero-art.jpg" />
+  <meta property="og:description" content="Rápido, minimalista y open source. Cuentas Microsoft y offline, Vanilla/Fabric/Forge/NeoForge/Quilt, Modrinth, CurseForge y visor 3D de skins." />
+  <meta property="og:image" content="./assets/logo.png" />
   <meta name="twitter:card" content="summary_large_image" />
 
   <link rel="icon" href="./favicon.ico" sizes="any" />
@@ -20,323 +19,350 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Epic Games Store-inspired Top Navigation -->
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="topbar-left">
-        <a href="#top" class="brand" aria-label="ModdyLauncher Inicio">
-          <img src="./assets/icon.png" alt="ModdyLauncher" class="brand-icon" width="32" height="32" />
-          <span class="brand-text">ModdyLauncher</span>
-        </a>
+  <!-- Minimal Pure-Dark Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#top" class="brand" aria-label="ModdyLauncher Inicio">
+        <img src="./assets/icon.png" alt="Logo ModdyLauncher" width="28" height="28" class="brand-icon" />
+        <span class="brand-name">ModdyLauncher</span>
+      </a>
 
-        <nav class="nav" aria-label="Navegación principal">
-          <a href="#discover" class="nav-link active">Descubrir</a>
-          <a href="#features" class="nav-link">Características</a>
-          <a href="#downloads" class="nav-link">Descargas</a>
-          <a href="#smartscreen" class="nav-link">Windows</a>
-        </nav>
-      </div>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#features">Características</a>
+        <a href="#changelog">Novedades</a>
+        <a href="#install">Instalación</a>
+        <a href="#downloads">Descargas</a>
+      </nav>
 
-      <div class="topbar-right">
-        <button type="button" id="oled-toggle" class="oled-btn" aria-pressed="false" title="Modo Pure Black (OLED)">
-          OLED
-        </button>
-        <a href="https://discord.gg/7as4nD5aU6" target="_blank" rel="noopener noreferrer" class="nav-ext">Discord</a>
-        <a href="https://github.com/ModdyCraft/ModdyLauncher" target="_blank" rel="noopener noreferrer" class="nav-ext">GitHub</a>
+      <div class="nav-actions">
+        <a id="nav-discord" href="https://discord.gg/7as4nD5aU6" target="_blank" rel="noopener noreferrer" class="nav-ext">Discord</a>
+        <a id="nav-github" href="https://github.com/ModdyCraft/ModdyLauncher" target="_blank" rel="noopener noreferrer" class="nav-ext">GitHub</a>
         <a href="#downloads" class="btn btn-primary btn-sm">Descargar</a>
       </div>
     </div>
   </header>
 
   <main id="top">
-    <!-- Epic Games Store Widescreen Hero Carousel -->
-    <section id="discover" class="hero-section">
-      <div class="container">
-        <div class="epic-carousel">
-          <!-- Main Widescreen Stage -->
-          <div class="carousel-stage" id="carousel-stage">
-            <img src="./assets/hero-art.jpg" alt="Paisaje voxel oscuro de ModdyLauncher" class="stage-bg" />
-            <div class="stage-scrim" aria-hidden="true"></div>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="meta-badges" aria-label="Estado del proyecto">
+            <span class="pill pill-version" id="badge-version">v1.2.0</span>
+            <span class="pill" id="badge-stars" hidden>★ 0</span>
+            <span class="pill" id="badge-downloads" hidden>↓ 0 descargas</span>
+          </div>
 
-            <div class="stage-content">
-              <div class="stage-kicker" id="stage-kicker">DISPONIBLE AHORA · v1.1.0</div>
-              <h1 class="stage-title" id="stage-title">ModdyLauncher</h1>
-              <p class="stage-desc" id="stage-desc">
-                El launcher open source para Minecraft diseñado con la claridad de Epic Games Store. Gestiona instancias Fabric, Forge, NeoForge y Quilt, explora Modrinth y CurseForge, y juega con lanzamientos en Sandbox.
-              </p>
+          <h1 class="hero-title">Minecraft moddeado, sin distracciones.</h1>
 
-              <div class="stage-actions">
-                <a id="hero-primary-dl" href="#downloads" class="btn btn-primary btn-lg">
-                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="7 10 12 15 17 10" />
-                    <line x1="12" y1="15" x2="12" y2="3" />
-                  </svg>
-                  <span id="hero-primary-dl-label">Descargar para Windows (.msi)</span>
-                </a>
-                <a href="#downloads" class="btn btn-glass btn-lg">Todas las plataformas</a>
-              </div>
+          <p class="hero-desc">
+            Launcher gratuito y open source para Windows, Linux y macOS. Gestiona instancias Vanilla, Fabric, Forge, NeoForge y Quilt, instala desde Modrinth y CurseForge, y edita tu skin en 3D.
+          </p>
 
-              <div class="stage-meta">
-                <span id="hero-file-meta">ModdyLauncher-1.1.0.msi · 84.6 MB · Gratis y Open Source</span>
+          <div class="hero-cta-group">
+            <a id="hero-primary-btn" href="#downloads" class="btn btn-primary btn-lg">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span id="hero-primary-label">Descargar ModdyLauncher</span>
+            </a>
+
+            <button type="button" id="toggle-other-os" class="btn btn-secondary btn-lg" aria-expanded="false" aria-controls="other-os-drawer">
+              Otras plataformas
+            </button>
+          </div>
+
+          <p class="hero-file-meta" id="hero-file-meta">Detectando sistema operativo...</p>
+
+          <!-- Discreet inline drawer for other platforms -->
+          <div id="other-os-drawer" class="other-os-drawer" hidden>
+            <div class="drawer-head">
+              <span>Todas las plataformas disponibles</span>
+              <a href="#downloads">Ver detalles →</a>
+            </div>
+            <div id="drawer-links" class="drawer-links"></div>
+          </div>
+        </div>
+
+        <!-- Minimalist Launcher Window Preview -->
+        <div class="hero-visual" aria-label="Vista previa de ModdyLauncher">
+          <div class="preview-window">
+            <div class="preview-bar">
+              <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="preview-title">ModdyLauncher</span>
+              <span class="preview-ver" id="preview-ver">v1.2.0</span>
+            </div>
+            <div class="preview-body">
+              <aside class="preview-nav" aria-hidden="true">
+                <span class="active">Discover</span>
+                <span>Library</span>
+                <span>Browse</span>
+                <span>3D Skins</span>
+                <span>Downloads</span>
+                <span>Settings</span>
+              </aside>
+              <div class="preview-stage">
+                <div class="preview-hero">
+                  <span class="preview-kicker">INSTANCIA ACTIVA</span>
+                  <div class="preview-inst-name">Survival 1.21.4</div>
+                  <div class="preview-inst-meta">Fabric · 48 mods · Adoptium JRE 21</div>
+                  <div class="preview-actions">
+                    <span class="preview-play">Jugar</span>
+                    <span class="preview-sec">Consola</span>
+                    <span class="preview-sec">Reparar</span>
+                  </div>
+                </div>
+                <div class="preview-list">
+                  <div class="preview-row">
+                    <span>NeoForge 26.1+</span>
+                    <span class="mono">Java 25</span>
+                  </div>
+                  <div class="preview-row">
+                    <span>Modrinth · CurseForge</span>
+                    <span class="mono">.mrpack</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-
-          <!-- Right Vertical Switcher Rail (Epic Store Pattern) -->
-          <aside class="carousel-rail" aria-label="Destacados de ModdyLauncher">
-            <button type="button" class="rail-item active" data-slide="0">
-              <img src="./assets/icon.png" alt="" class="rail-thumb" width="44" height="44" />
-              <div class="rail-text">
-                <span class="rail-title">ModdyLauncher v1.1.0</span>
-                <span class="rail-sub">Lanzamiento estable</span>
-              </div>
-            </button>
-
-            <button type="button" class="rail-item" data-slide="1">
-              <img src="./assets/instance_modded.png" alt="" class="rail-thumb" width="44" height="44" />
-              <div class="rail-text">
-                <span class="rail-title">Modpacks &amp; Loaders</span>
-                <span class="rail-sub">Modrinth · CurseForge</span>
-              </div>
-            </button>
-
-            <button type="button" class="rail-item" data-slide="2">
-              <img src="./assets/instance_survival.png" alt="" class="rail-thumb" width="44" height="44" />
-              <div class="rail-text">
-                <span class="rail-title">Visor 3D de Skins</span>
-                <span class="rail-sub">Classic · Slim · 360°</span>
-              </div>
-            </button>
-
-            <button type="button" class="rail-item" data-slide="3">
-              <img src="./assets/instance_end.png" alt="" class="rail-thumb" width="44" height="44" />
-              <div class="rail-text">
-                <span class="rail-title">Modo Sandbox</span>
-                <span class="rail-sub">bwrap · Win32 Job</span>
-              </div>
-            </button>
-          </aside>
         </div>
       </div>
     </section>
 
-    <!-- Features Section -->
+    <!-- Core Features -->
     <section id="features" class="section">
       <div class="container">
         <div class="section-head">
-          <div>
-            <h2 class="section-title">Diseñado para jugar sin fricción</h2>
-            <p class="section-sub">Todo lo que incluye ModdyLauncher v1.1.0 en una interfaz rápida, oscura y personalizable.</p>
-          </div>
-          <a href="https://github.com/ModdyCraft/ModdyLauncher" target="_blank" rel="noopener noreferrer" class="section-link">
-            Ver en GitHub →
-          </a>
+          <h2>Todo lo esencial, en un solo lugar</h2>
+          <p>Funciones reales construidas en Kotlin Multiplatform para jugar con estabilidad y control.</p>
         </div>
 
-        <div class="feature-grid">
+        <div class="features-grid">
           <article class="card">
-            <div class="card-tag">Interfaz &amp; OLED</div>
-            <h3>Personalización profunda</h3>
-            <p>Sidebar colapsable, búsqueda global, Discover hub y Library (Grid/List). Ajusta color de acento, modo Pure Black (OLED), contraste de bordes, escala UI y Factory Reset.</p>
+            <h3>Cuentas Microsoft y Offline</h3>
+            <p>Inicio de sesión oficial OAuth2 con Xbox Live / XSTS, skins reales, renovación automática y soporte offline para mundos locales.</p>
           </article>
 
           <article class="card">
-            <div class="card-tag">Multi-Loader</div>
-            <h3>Instancias y consola embebida</h3>
-            <p>Vanilla, Fabric, Forge, NeoForge y Quilt (incluyendo 1.20+ y 26.1+ con Java 25). Incluye Reparar Instancia (SHA-1), actualizar loader y consola con colores integrada.</p>
+            <h3>Multi-Loader completo</h3>
+            <p>Compatible con Vanilla, Fabric, Forge, NeoForge y Quilt (incluyendo 1.20+ y 26.1+) con gestión de versiones y snapshots.</p>
           </article>
 
           <article class="card">
-            <div class="card-tag">Storefront</div>
             <h3>Modrinth y CurseForge</h3>
-            <p>Explora mods, modpacks, shaders, resource packs y datapacks. Selector de versión para modpacks y buscador contextual bloqueado a la versión y loader de cada instancia.</p>
+            <p>Buscador integrado para mods, modpacks, shaders, resource packs y datapacks con filtros por versión y loader.</p>
           </article>
 
           <article class="card">
-            <div class="card-tag">Seguridad</div>
-            <h3>Modo Sandbox y exportación</h3>
-            <p>Lanzamientos aislados opcionales con Bubblewrap (<code>bwrap</code>) o Firejail en Linux, Win32 Job Object en Windows y <code>sandbox-exec</code> en macOS. Exporta <code>.moddyinst</code> y <code>.mrpack</code>.</p>
+            <h3>Importación .mrpack</h3>
+            <p>Importa y exporta modpacks <code>.mrpack</code> o instancias completas con selector de versiones y resolución de dependencias.</p>
           </article>
 
           <article class="card">
-            <div class="card-tag">Creatividad</div>
+            <h3>Java automático</h3>
+            <p>Descarga y selecciona automáticamente el runtime adecuado de Adoptium JRE (Java 8, 17, 21 y 25) según tu instancia.</p>
+          </article>
+
+          <article class="card">
             <h3>Visor y editor de skins 3D</h3>
-            <p>Modelo 3D interactivo (Classic 4px y Slim 3px + capas exteriores) que sigue tu cursor, con órbita 360°, animación de caminata, skin oficial de Microsoft y exportación PNG.</p>
+            <p>Previsualización 3D interactiva (Classic 4px y Slim 3px) con órbita 360°, seguimiento de cursor y exportación PNG.</p>
           </article>
 
           <article class="card">
-            <div class="card-tag">Utilidades</div>
-            <h3>Estadísticas, descargas e i18n</h3>
-            <p>Seguimiento de horas jugadas y rachas diarias, cola de descargas con velocidad y ETA, logs exportables, soporte Español/Inglés en XML y auto-actualizador GitHub.</p>
+            <h3>Consola integrada</h3>
+            <p>Logs en tiempo real con resaltado de niveles <code>INFO</code>/<code>WARN</code>/<code>ERROR</code>, copia rápida y autoscroll dentro de cada instancia.</p>
+          </article>
+
+          <article class="card">
+            <h3>Reparación de instancias</h3>
+            <p>Verifica integridad SHA-1 y repara librerías, JARs o runtimes corruptos sin tocar tus mundos ni configuraciones.</p>
+          </article>
+
+          <article class="card">
+            <h3>Modo oscuro y ES / EN</h3>
+            <p>Interfaz oscura minimalista con modo OLED Pure Black y soporte nativo en español e inglés mediante catálogos XML.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Downloads Section -->
+    <!-- Dynamic Changelog -->
+    <section id="changelog" class="section">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <h2>Novedades de la última versión</h2>
+            <p id="changelog-meta">Cargando notas desde GitHub Releases...</p>
+          </div>
+          <a id="changelog-history-link" href="https://github.com/ModdyCraft/ModdyLauncher/releases" target="_blank" rel="noopener noreferrer" class="text-link">
+            Ver historial completo →
+          </a>
+        </div>
+
+        <article class="changelog-card" id="changelog-body" aria-live="polite">
+          <p class="muted">Obteniendo changelog de GitHub...</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Downloads Matrix -->
     <section id="downloads" class="section">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head section-head-row">
           <div>
-            <h2 class="section-title">Descargas oficiales</h2>
-            <p class="section-sub">
-              <span id="release-summary">v1.1.0 · Estable · Publicado el 21 dic 2026</span>
-              <span class="dot-sep">·</span>
-              <span id="release-sync-status">Sincronizando con GitHub Releases...</span>
-            </p>
+            <h2>Descargas por plataforma</h2>
+            <p id="downloads-meta">Sincronizado con GitHub Releases</p>
           </div>
-
-          <div class="os-tabs" role="tablist" aria-label="Filtrar por sistema operativo">
-            <button type="button" class="os-tab active" data-os-filter="all" role="tab" aria-selected="true">Todas</button>
-            <button type="button" class="os-tab" data-os-filter="windows" role="tab" aria-selected="false">Windows</button>
-            <button type="button" class="os-tab" data-os-filter="linux" role="tab" aria-selected="false">Linux</button>
-          </div>
+          <span class="sync-indicator" id="sync-status">Listo</span>
         </div>
 
-        <div class="downloads-layout" id="downloads-layout">
-          <!-- Windows Column -->
-          <div class="platform-card" data-platform="windows">
-            <div class="platform-head">
-              <div class="platform-title">
-                <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M3 5.55 10.35 4.5v7.15H3V5.55zm0 12.9 7.35 1.05v-7.1H3v6.05zm8.2 1.18L21 21v-8.6h-9.8v7.23zm0-15.26v7.28H21V3l-9.8 1.37z"/>
-                </svg>
-                <div>
-                  <h3>Windows</h3>
-                  <span>Windows 10 / 11 · 64-bit (x64)</span>
-                </div>
-              </div>
+        <div class="downloads-grid">
+          <div class="os-panel">
+            <div class="os-panel-head">
+              <h3>Windows</h3>
+              <span class="mono">x64</span>
             </div>
-
-            <div class="asset-list" id="windows-assets"></div>
-
-            <p class="platform-footnote">
-              ¿SmartScreen muestra un aviso? Consulta la <a href="#smartscreen">guía rápida de instalación</a>.
-            </p>
+            <div class="asset-list" id="assets-windows"></div>
           </div>
 
-          <!-- Linux Column -->
-          <div class="platform-card" data-platform="linux">
-            <div class="platform-head">
-              <div class="platform-title">
-                <svg class="platform-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="4 17 10 11 4 5" />
-                  <line x1="12" y1="19" x2="20" y2="19" />
-                </svg>
-                <div>
-                  <h3>Linux</h3>
-                  <span>Debian/Ubuntu (.deb), AppImage y Portable</span>
-                </div>
-              </div>
+          <div class="os-panel">
+            <div class="os-panel-head">
+              <h3>Linux</h3>
+              <span class="mono">x64</span>
             </div>
-
-            <div class="asset-list" id="linux-assets"></div>
-
-            <p class="platform-footnote">
-              Instala el paquete Debian con <code>sudo apt install ./moddylauncher_*.deb</code> o marca el AppImage como ejecutable.
-            </p>
+            <div class="asset-list" id="assets-linux"></div>
           </div>
-        </div>
 
-        <div class="downloads-links">
-          <a href="https://github.com/ModdyCraft/ModdyLauncher/releases" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-            Historial completo de releases
-          </a>
-          <a href="https://github.com/ModdyCraft/ModdyLauncher" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
-            Ver código fuente
-          </a>
+          <div class="os-panel">
+            <div class="os-panel-head">
+              <h3>macOS</h3>
+              <span class="mono">arm64 / x64</span>
+            </div>
+            <div class="asset-list" id="assets-macos"></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Windows SmartScreen Guide -->
-    <section id="smartscreen" class="section">
+    <!-- Contextual Quick Installation -->
+    <section id="install" class="section">
       <div class="container">
-        <div class="smartscreen-card">
-          <div class="smartscreen-copy">
-            <div class="card-tag">Instalación en Windows</div>
-            <h2 class="section-title">¿Aparece "Windows protegió su PC"?</h2>
-            <p class="smartscreen-lead">
-              Al abrir el instalador <code>.msi</code> o el ejecutable portable por primera vez, Microsoft Defender SmartScreen puede mostrar una alerta porque el binario no cuenta con una firma comercial de pago.
-            </p>
-
-            <ol class="steps">
-              <li>
-                <span class="step-idx">1</span>
-                <div>
-                  <strong>Haz clic en "Más información" (More info)</strong>
-                  <p>Selecciona el enlace debajo del mensaje principal de la ventana azul.</p>
-                </div>
-              </li>
-              <li>
-                <span class="step-idx">2</span>
-                <div>
-                  <strong>Haz clic en "Ejecutar de todas formas" (Run anyway)</strong>
-                  <p>Confirma para continuar con la instalación normal de ModdyLauncher.</p>
-                </div>
-              </li>
-            </ol>
-
-            <p class="smartscreen-note">
-              ModdyLauncher es un proyecto open source independiente. Puedes revisar el código fuente y los workflows públicos de compilación en
-              <a href="https://github.com/ModdyCraft/ModdyLauncher" target="_blank" rel="noopener noreferrer">github.com/ModdyCraft/ModdyLauncher</a>.
-            </p>
+        <div class="section-head section-head-row">
+          <div>
+            <h2>Instalación rápida</h2>
+            <p id="install-subtitle">Pasos recomendados para tu sistema operativo.</p>
           </div>
 
-          <div class="smartscreen-mockup" aria-label="Ejemplo de ventana Microsoft Defender SmartScreen">
-            <div class="ss-window">
-              <div class="ss-bar">Microsoft Defender SmartScreen</div>
-              <div class="ss-content">
-                <h4>Windows protegió su PC</h4>
-                <p>Microsoft Defender SmartScreen impidió el inicio de una aplicación desconocida. Ejecutar esta aplicación podría poner en riesgo su PC.</p>
-                <div class="ss-link-row">
-                  <span class="ss-badge">1</span>
-                  <span class="ss-link">Más información</span>
-                </div>
-                <div class="ss-info">
-                  <div><span>Aplicación:</span> ModdyLauncher-1.1.0.msi</div>
-                  <div><span>Editor:</span> Editor desconocido</div>
-                </div>
+          <div class="os-tabs" role="tablist" aria-label="Instrucciones por sistema operativo">
+            <button type="button" class="os-tab active" data-install-os="windows" role="tab" aria-selected="true">Windows</button>
+            <button type="button" class="os-tab" data-install-os="linux" role="tab" aria-selected="false">Linux</button>
+            <button type="button" class="os-tab" data-install-os="macos" role="tab" aria-selected="false">macOS</button>
+          </div>
+        </div>
+
+        <!-- Windows Panel -->
+        <div class="install-panel" data-install-panel="windows">
+          <ol class="install-steps">
+            <li>
+              <strong>Descarga el instalador <code>.msi</code></strong> (o el archivo portable <code>.zip</code>) desde la sección de descargas.
+            </li>
+            <li>
+              <strong>Si aparece Microsoft Defender SmartScreen ("Windows protegió su PC"):</strong> haz clic en <strong>Más información</strong> (<em>More info</em>) y luego en <strong>Ejecutar de todas formas</strong> (<em>Run anyway</em>).
+            </li>
+            <li>
+              <strong>Por qué ocurre:</strong> ModdyLauncher es open source y no cuenta con un certificado comercial de firma de pago. Puedes revisar el código fuente y los workflows en GitHub.
+            </li>
+          </ol>
+        </div>
+
+        <!-- Linux Panel -->
+        <div class="install-panel" data-install-panel="linux" hidden>
+          <ol class="install-steps">
+            <li>
+              <strong>Debian / Ubuntu (<code>.deb</code>):</strong> instala el paquete con:
+              <div class="code-box">
+                <code id="cmd-linux-deb">sudo apt install ./ModdyLauncher-1.2.0-linux-x64.deb</code>
+                <button type="button" class="copy-btn" data-copy-target="cmd-linux-deb">Copiar</button>
               </div>
-              <div class="ss-footer">
-                <span class="ss-btn-primary"><span class="ss-badge">2</span> Ejecutar de todas formas</span>
-                <span class="ss-btn-secondary">No ejecutar</span>
+            </li>
+            <li>
+              <strong>AppImage (si está disponible):</strong> otorga permisos de ejecución y ábrelo:
+              <div class="code-box">
+                <code id="cmd-linux-appimage">chmod +x ModdyLauncher*.AppImage && ./ModdyLauncher*.AppImage</code>
+                <button type="button" class="copy-btn" data-copy-target="cmd-linux-appimage">Copiar</button>
               </div>
-            </div>
+            </li>
+            <li>
+              <strong>Portable (<code>.tar.gz</code>):</strong> extrae y ejecuta el binario:
+              <div class="code-box">
+                <code id="cmd-linux-tar">tar -xzf ModdyLauncher-*-linux-x64.tar.gz</code>
+                <button type="button" class="copy-btn" data-copy-target="cmd-linux-tar">Copiar</button>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- macOS Panel -->
+        <div class="install-panel" data-install-panel="macos" hidden>
+          <ol class="install-steps">
+            <li>
+              <strong>Abre el archivo <code>.dmg</code></strong> (Apple Silicon <code>arm64</code> o Intel <code>x64</code>) y arrastra <strong>ModdyLauncher</strong> a la carpeta <code>Aplicaciones</code>.
+            </li>
+            <li>
+              <strong>Si macOS indica que la app no está verificada (Gatekeeper):</strong> elimina el atributo de cuarentena en Terminal:
+              <div class="code-box">
+                <code id="cmd-macos-xattr">xattr -cr /Applications/ModdyLauncher.app</code>
+                <button type="button" class="copy-btn" data-copy-target="cmd-macos-xattr">Copiar</button>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community CTA -->
+    <section class="section community-section">
+      <div class="container">
+        <div class="community-card">
+          <div>
+            <h2>Únete a la comunidad</h2>
+            <p>Reporta bugs, sugiere funciones, comparte tus modpacks o contribuye al código abierto.</p>
+          </div>
+          <div class="community-actions">
+            <a id="community-discord" href="https://discord.gg/7as4nD5aU6" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              Servidor de Discord
+            </a>
+            <a id="community-github" href="https://github.com/ModdyCraft/ModdyLauncher" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              Repositorio en GitHub
+            </a>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Minimal Epic-style Footer -->
   <footer class="footer">
     <div class="container footer-inner">
       <div class="footer-left">
-        <div class="brand">
-          <img src="./assets/icon.png" alt="" class="brand-icon" width="24" height="24" />
-          <span class="brand-text">ModdyLauncher</span>
-        </div>
-        <p class="footer-disclaimer">
-          Proyecto open source no oficial. No está afiliado, aprobado ni asociado con Mojang Studios o Microsoft. Apoya a los desarrolladores comprando Minecraft en <a href="https://www.minecraft.net/" target="_blank" rel="noopener noreferrer">minecraft.net</a>.
-        </p>
+        <span class="brand-name">ModdyLauncher</span>
+        <p>Proyecto open source no oficial. No está afiliado ni aprobado por Mojang Studios o Microsoft. Apoya el juego oficial en <a href="https://www.minecraft.net/" target="_blank" rel="noopener noreferrer">minecraft.net</a>.</p>
       </div>
-
-      <div class="footer-nav">
-        <a href="https://github.com/ModdyCraft/ModdyLauncher" target="_blank" rel="noopener noreferrer">Repositorio</a>
-        <a href="https://github.com/ModdyCraft/ModdyLauncher/releases" target="_blank" rel="noopener noreferrer">Releases</a>
-        <a href="https://discord.gg/7as4nD5aU6" target="_blank" rel="noopener noreferrer">Discord</a>
-        <a href="https://github.com/ModdyCraft/ModdyLauncher/issues" target="_blank" rel="noopener noreferrer">Reportar bug</a>
-        <a href="https://github.com/ModdyCraft/ModdyLauncher/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licencia</a>
+      <div class="footer-links">
+        <a id="footer-repo" href="https://github.com/ModdyCraft/ModdyLauncher" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a id="footer-releases" href="https://github.com/ModdyCraft/ModdyLauncher/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a id="footer-issues" href="https://github.com/ModdyCraft/ModdyLauncher/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        <a id="footer-discord" href="https://discord.gg/7as4nD5aU6" target="_blank" rel="noopener noreferrer">Discord</a>
       </div>
     </div>
   </footer>
 
+  <script src="./config.js"></script>
   <script src="./app.js" defer></script>
 </body>
 </html>
