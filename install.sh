@@ -6,18 +6,6 @@
 #
 # Usage:
 #   curl -fsSL https://moddycraft.github.io/ModdyLauncher-Web/install.sh | bash
-#
-# What this script does:
-#   1. Detects your OS (Linux / macOS) and CPU architecture (x64 / arm64).
-#   2. Fetches the latest release metadata from the GitHub Releases API.
-#   3. Checks existing install paths and compares versions (skips if up to date).
-#   4. Detects if ModdyLauncher is running (pgrep) and asks before closing it.
-#   5. Prefers user-writable directories to avoid unnecessary sudo. When sudo
-#      is needed, explains why and prints the exact path before prompting.
-#   6. Downloads the portable .tar.gz into /tmp, extracts it, swaps only the
-#      launcher files (preserving ~/.ModdyLauncher user data & instances),
-#      applies chmod +x (and xattr -cr on macOS after informing you), and
-#      cleans up temporary files.
 # ==============================================================================
 
 set -euo pipefail
@@ -32,6 +20,10 @@ AUTO_YES=0
 FORCE_INSTALL=0
 TMP_DIR=""
 SUDO_PREFIX=""
+IS_FRESH_INSTALL=1
+DETECTED_BIN=""
+SYMLINK_PATH=""
+DESKTOP_FILE=""
 
 # ------------------------------------------------------------------------------
 # Output helpers
@@ -103,7 +95,6 @@ parse_args() {
   done
 }
 
-# Read user input safely even when piped via `curl ... | bash`
 prompt_read() {
   local prompt_msg="$1"
   local reply=""
@@ -143,7 +134,7 @@ normalize_version() {
 }
 
 # ------------------------------------------------------------------------------
-# 1. OS & Architecture Detection (POSIX: Linux & macOS)
+# 1. OS & Architecture Detection
 # ------------------------------------------------------------------------------
 detect_platform() {
   local raw_os raw_arch
@@ -288,10 +279,12 @@ detect_installed_version() {
 
 check_version_status() {
   if [ -d "${INSTALL_DIR}" ]; then
+    IS_FRESH_INSTALL=0
     if [ -n "${INSTALLED_VERSION}" ]; then
       info "Existing installation found at ${INSTALL_DIR} (v${INSTALLED_VERSION})"
       if [ "${INSTALLED_VERSION}" = "${LATEST_VERSION}" ] && [ "${FORCE_INSTALL}" -eq 0 ]; then
-        success "ModdyLauncher is already up to date (v${INSTALLED_VERSION}). No changes needed."
+        success "ModdyLauncher is already up to date (v${INSTALLED_VERSION})."
+        printf "  %bLocation:%b %s\n" "${C_BOLD}" "${C_RESET}" "${INSTALL_DIR}"
         exit 0
       fi
       info "Update available: v${INSTALLED_VERSION} -> v${LATEST_VERSION}"
@@ -299,7 +292,8 @@ check_version_status() {
       info "Existing installation found at ${INSTALL_DIR} (version unknown). Will update to v${LATEST_VERSION}."
     fi
   else
-    info "ModdyLauncher will be installed to: ${INSTALL_DIR}"
+    IS_FRESH_INSTALL=1
+    info "No existing installation found. Installing fresh copy to: ${INSTALL_DIR}"
   fi
 }
 
@@ -385,7 +379,58 @@ run_priv() {
 }
 
 # ------------------------------------------------------------------------------
-# 5. Fast Portable Replace
+# 5. Desktop Entry (Linux)
+# ------------------------------------------------------------------------------
+update_desktop_entry() {
+  [ "${OS}" = "linux" ] || return
+  [ -n "${DETECTED_BIN}" ] || return
+
+  local apps_dir="${HOME}/.local/share/applications"
+  DESKTOP_FILE="${apps_dir}/moddylauncher.desktop"
+  mkdir -p "${apps_dir}"
+
+  # Buscar ícono dentro de la instalación
+  local icon_path=""
+  for candidate in \
+    "${INSTALL_DIR}/lib/ModdyLauncher.png" \
+    "${INSTALL_DIR}/ModdyLauncher.png" \
+    "${INSTALL_DIR}/moddylauncher.png" \
+    "${INSTALL_DIR}/ModdyLauncher.svg" \
+    "${INSTALL_DIR}/moddylauncher.svg"; do
+    if [ -f "${candidate}" ]; then
+      icon_path="${candidate}"
+      break
+    fi
+  done
+
+  if [ -z "${icon_path}" ]; then
+    icon_path="$(find "${INSTALL_DIR}" -maxdepth 4 -type f \( -iname "*moddylauncher*.png" -o -iname "*moddylauncher*.svg" \) | head -n 1 || true)"
+  fi
+
+  local exec_path="${SYMLINK_PATH:-${DETECTED_BIN}}"
+
+  cat > "${DESKTOP_FILE}" <<EOF
+[Desktop Entry]
+Type=Application
+Name=ModdyLauncher
+Comment=ModdyLauncher Minecraft Launcher
+Exec="${exec_path}"
+Icon=${icon_path:-moddylauncher}
+Terminal=false
+Categories=Game;
+StartupWMClass=ModdyLauncher
+EOF
+
+  chmod +x "${DESKTOP_FILE}"
+  info "Desktop entry updated: ${DESKTOP_FILE}"
+
+  if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "${apps_dir}" >/dev/null 2>&1 || true
+  fi
+}
+
+# ------------------------------------------------------------------------------
+# 6. Fast Portable Replace
 # ------------------------------------------------------------------------------
 download_and_install() {
   local archive_path="${TMP_DIR}/${ASSET_NAME}"
@@ -454,35 +499,70 @@ download_and_install() {
       fi
     fi
   else
-    local bin_path=""
     for candidate in \
       "${INSTALL_DIR}/bin/ModdyLauncher" \
       "${INSTALL_DIR}/ModdyLauncher" \
       "${INSTALL_DIR}/bin/moddylauncher" \
       "${INSTALL_DIR}/moddylauncher"; do
       if [ -f "${candidate}" ]; then
-        bin_path="${candidate}"
+        DETECTED_BIN="${candidate}"
         break
       fi
     done
 
-    if [ -n "${bin_path}" ]; then
-      run_priv chmod +x "${bin_path}"
+    if [ -z "${DETECTED_BIN}" ]; then
+      DETECTED_BIN="$(find "${INSTALL_DIR}" -maxdepth 4 -type f -iname "moddylauncher" | head -n 1 || true)"
+    fi
+
+    if [ -n "${DETECTED_BIN}" ]; then
+      run_priv chmod +x "${DETECTED_BIN}"
       mkdir -p "${HOME}/.local/bin"
-      ln -sf "${bin_path}" "${HOME}/.local/bin/moddylauncher"
-      info "Symlink created: ${HOME}/.local/bin/moddylauncher -> ${bin_path}"
+      SYMLINK_PATH="${HOME}/.local/bin/moddylauncher"
+      ln -sf "${DETECTED_BIN}" "${SYMLINK_PATH}"
+      info "Symlink created: ${SYMLINK_PATH} -> ${DETECTED_BIN}"
+      update_desktop_entry
+    else
+      warn "Could not automatically locate the ModdyLauncher binary inside ${INSTALL_DIR}."
     fi
   fi
 }
 
 print_summary() {
   echo ""
-  success "ModdyLauncher v${LATEST_VERSION} installed successfully!"
-  printf "  %bLocation:%b %s\n" "${C_BOLD}" "${C_RESET}" "${INSTALL_DIR}"
-  if [ "${OS}" = "macos" ]; then
-    printf "  %bLaunch:%b   open \"%s\"\n" "${C_BOLD}" "${C_RESET}" "${INSTALL_DIR}"
+  if [ "${IS_FRESH_INSTALL}" -eq 1 ]; then
+    success "ModdyLauncher v${LATEST_VERSION} was NOT installed before and has now been installed!"
   else
-    printf "  %bLaunch:%b   %s/.local/bin/moddylauncher\n" "${C_BOLD}" "${C_RESET}" "${HOME}"
+    success "ModdyLauncher updated to v${LATEST_VERSION}!"
+  fi
+
+  printf "  %bInstalled at:%b %s\n" "${C_BOLD}" "${C_RESET}" "${INSTALL_DIR}"
+
+  if [ "${OS}" = "macos" ]; then
+    printf "  %bLaunch:%b       open \"%s\"\n" "${C_BOLD}" "${C_RESET}" "${INSTALL_DIR}"
+  else
+    if [ -n "${DETECTED_BIN}" ]; then
+      printf "  %bBinary:%b       %s\n" "${C_BOLD}" "${C_RESET}" "${DETECTED_BIN}"
+    fi
+    if [ -n "${SYMLINK_PATH}" ]; then
+      printf "  %bSymlink:%b      %s\n" "${C_BOLD}" "${C_RESET}" "${SYMLINK_PATH}"
+      printf "  %bLaunch:%b       %s\n" "${C_BOLD}" "${C_RESET}" "${SYMLINK_PATH}"
+    fi
+    if [ -n "${DESKTOP_FILE}" ]; then
+      printf "  %bDesktop file:%b %s\n" "${C_BOLD}" "${C_RESET}" "${DESKTOP_FILE}"
+    fi
+    if [ -n "${SYMLINK_PATH}" ]; then
+      case ":${PATH}:" in
+        *":${HOME}/.local/bin:"*)
+          printf "  %bShort cmd:%b    moddylauncher\n" "${C_BOLD}" "${C_RESET}"
+          ;;
+        *)
+          warn "${HOME}/.local/bin is not in your PATH. Run with the full path above, or add it with:"
+          printf "                export PATH=\"\$HOME/.local/bin:\$PATH\"\n"
+          ;;
+      esac
+    else
+      printf "  %bTip:%b          Check the folder contents with: ls -la \"%s\"\n" "${C_BOLD}" "${C_RESET}" "${INSTALL_DIR}"
+    fi
   fi
   echo ""
 }
