@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# ModdyLauncher Universal Installer & Updater (Linux, macOS & Windows)
+# ModdyLauncher Installer & Updater (Linux & macOS)
 # Official URL: https://moddycraft.github.io/ModdyLauncher-Web/install.sh
 # Repository:   https://github.com/ModdyCraft/ModdyLauncher
 #
@@ -8,18 +8,16 @@
 #   curl -fsSL https://moddycraft.github.io/ModdyLauncher-Web/install.sh | bash
 #
 # What this script does:
-#   1. Detects your OS (Linux, macOS, or Windows via Git Bash/MSYS/Cygwin)
-#      and CPU architecture (x64 / arm64).
+#   1. Detects your OS (Linux / macOS) and CPU architecture (x64 / arm64).
 #   2. Fetches the latest release metadata from the GitHub Releases API.
-#   3. Checks if ModdyLauncher is already installed and compares versions.
-#   4. Detects if ModdyLauncher is currently running and asks before closing it.
-#   5. Prefers user-local writable paths to avoid unnecessary elevation. Only
-#      requests elevated permissions when needed, explaining why and showing
-#      the exact path before prompting.
-#   6. Downloads the matching portable archive (.tar.gz or .zip), extracts it
-#      in a temporary directory, and replaces only the application files safely
-#      without touching user data (e.g., ~/.ModdyLauncher, worlds, instances).
-#   7. Cleans up temporary files and prints how to launch ModdyLauncher.
+#   3. Checks existing install paths and compares versions (skips if up to date).
+#   4. Detects if ModdyLauncher is running (pgrep) and asks before closing it.
+#   5. Prefers user-writable directories to avoid unnecessary sudo. When sudo
+#      is needed, explains why and prints the exact path before prompting.
+#   6. Downloads the portable .tar.gz into /tmp, extracts it, swaps only the
+#      launcher files (preserving ~/.ModdyLauncher user data & instances),
+#      applies chmod +x (and xattr -cr on macOS after informing you), and
+#      cleans up temporary files.
 # ==============================================================================
 
 set -euo pipefail
@@ -64,7 +62,7 @@ trap cleanup EXIT
 
 usage() {
   cat <<EOF
-ModdyLauncher Universal Installer & Updater (Linux, macOS & Windows)
+ModdyLauncher Installer & Updater (Linux & macOS)
 
 Usage:
   curl -fsSL https://moddycraft.github.io/ModdyLauncher-Web/install.sh | bash
@@ -105,7 +103,7 @@ parse_args() {
   done
 }
 
-# Read user input safely even when the script is piped via `curl ... | bash`
+# Read user input safely even when piped via `curl ... | bash`
 prompt_read() {
   local prompt_msg="$1"
   local reply=""
@@ -144,16 +142,8 @@ normalize_version() {
   printf "%s" "$1" | sed 's/^[vV]//' | tr -d '[:space:]\r'
 }
 
-to_win_path() {
-  if command -v cygpath >/dev/null 2>&1; then
-    cygpath -w "$1"
-  else
-    printf "%s" "$1"
-  fi
-}
-
 # ------------------------------------------------------------------------------
-# 1. OS & Architecture Detection
+# 1. OS & Architecture Detection (POSIX: Linux & macOS)
 # ------------------------------------------------------------------------------
 detect_platform() {
   local raw_os raw_arch
@@ -161,21 +151,9 @@ detect_platform() {
   raw_arch="$(uname -m)"
 
   case "${raw_os}" in
-    Linux)
-      OS="linux"
-      ARCHIVE_EXT=".tar.gz"
-      ;;
-    Darwin)
-      OS="macos"
-      ARCHIVE_EXT=".tar.gz"
-      ;;
-    MINGW*|MSYS*|CYGWIN*)
-      OS="windows"
-      ARCHIVE_EXT=".zip"
-      ;;
-    *)
-      die "Unsupported operating system: ${raw_os}. Download manually from ${RELEASES_URL}"
-      ;;
+    Linux)  OS="linux" ;;
+    Darwin) OS="macos" ;;
+    *)      die "Unsupported OS '${raw_os}'. On Windows, run: irm https://moddycraft.github.io/ModdyLauncher-Web/install.ps1 | iex" ;;
   esac
 
   case "${raw_arch}" in
@@ -188,7 +166,7 @@ detect_platform() {
 }
 
 # ------------------------------------------------------------------------------
-# GitHub Releases API query (jq -> python3 -> POSIX fallback)
+# 2. Latest Release & Version Check
 # ------------------------------------------------------------------------------
 fetch_latest_release() {
   info "Checking latest ModdyLauncher release from GitHub..."
@@ -209,35 +187,31 @@ fetch_latest_release() {
     die "Failed to fetch release metadata from GitHub (HTTP ${http_code}). Check your internet connection or visit ${RELEASES_URL}"
   fi
 
-  local pattern_os="${OS}"
-  local pattern_arch="${ARCH}"
-  local pattern_ext="${ARCHIVE_EXT}"
-
   if command -v jq >/dev/null 2>&1; then
     LATEST_TAG="$(jq -r '.tag_name // empty' "${json_file}")"
-    ASSET_URL="$(jq -r --arg os "${pattern_os}" --arg arch "${pattern_arch}" --arg ext "${pattern_ext}" '
+    ASSET_URL="$(jq -r --arg os "${OS}" --arg arch "${ARCH}" '
       .assets[]
-      | select((.name | ascii_downcase | contains($os)) and (.name | ascii_downcase | contains($arch)) and (.name | ascii_downcase | endswith($ext)))
+      | select((.name | ascii_downcase | contains($os)) and (.name | ascii_downcase | contains($arch)) and (.name | ascii_downcase | endswith(".tar.gz")))
       | .browser_download_url
     ' "${json_file}" | head -n 1)"
-    ASSET_NAME="$(jq -r --arg os "${pattern_os}" --arg arch "${pattern_arch}" --arg ext "${pattern_ext}" '
+    ASSET_NAME="$(jq -r --arg os "${OS}" --arg arch "${ARCH}" '
       .assets[]
-      | select((.name | ascii_downcase | contains($os)) and (.name | ascii_downcase | contains($arch)) and (.name | ascii_downcase | endswith($ext)))
+      | select((.name | ascii_downcase | contains($os)) and (.name | ascii_downcase | contains($arch)) and (.name | ascii_downcase | endswith(".tar.gz")))
       | .name
     ' "${json_file}" | head -n 1)"
   elif command -v python3 >/dev/null 2>&1; then
     local py_out
-    py_out="$(python3 - "${json_file}" "${pattern_os}" "${pattern_arch}" "${pattern_ext}" <<'PYEOF'
+    py_out="$(python3 - "${json_file}" "${OS}" "${ARCH}" <<'PYEOF'
 import json, sys
 with open(sys.argv[1], "r", encoding="utf-8") as f:
     data = json.load(f)
 tag = data.get("tag_name", "")
-os_key, arch_key, ext_key = sys.argv[2].lower(), sys.argv[3].lower(), sys.argv[4].lower()
+os_key, arch_key = sys.argv[2].lower(), sys.argv[3].lower()
 url, name = "", ""
 for a in data.get("assets", []):
     n = a.get("name", "")
     nl = n.lower()
-    if os_key in nl and arch_key in nl and nl.endswith(ext_key):
+    if os_key in nl and arch_key in nl and nl.endswith(".tar.gz"):
         url = a.get("browser_download_url", "")
         name = n
         break
@@ -250,28 +224,22 @@ PYEOF
     ASSET_NAME="$(printf "%s\n" "${py_out}" | sed -n '2p')"
     ASSET_URL="$(printf "%s\n" "${py_out}" | sed -n '3p')"
   else
-    # Minimal POSIX grep/sed fallback when neither jq nor python3 is installed
-    local escaped_ext
-    escaped_ext="$(printf "%s" "${pattern_ext}" | sed 's/\./\\./g')"
     LATEST_TAG="$(grep -m1 '"tag_name"' "${json_file}" | sed -E 's/.*"tag_name"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/')"
     ASSET_URL="$(grep -oE '"browser_download_url"[[:space:]]*:[[:space:]]*"[^"]+"' "${json_file}" \
       | sed -E 's/.*"([^"]+)"$/\1/' \
-      | grep -i "${pattern_os}" | grep -i "${pattern_arch}" | grep -i "${escaped_ext}$" | head -n 1 || true)"
+      | grep -i "${OS}" | grep -i "${ARCH}" | grep -i '\.tar\.gz$' | head -n 1 || true)"
     ASSET_NAME="$(basename "${ASSET_URL}")"
   fi
 
   [ -n "${LATEST_TAG}" ] || die "Could not parse latest release version from GitHub API."
   if [ -z "${ASSET_URL}" ]; then
-    die "No portable ${ARCHIVE_EXT} release asset found for ${OS}-${ARCH} in ${LATEST_TAG}. Visit ${RELEASES_URL} for available builds."
+    die "No portable .tar.gz release asset found for ${OS}-${ARCH} in ${LATEST_TAG}. Visit ${RELEASES_URL} for available builds."
   fi
 
   LATEST_VERSION="$(normalize_version "${LATEST_TAG}")"
   info "Latest release: ${LATEST_TAG} (${ASSET_NAME})"
 }
 
-# ------------------------------------------------------------------------------
-# 2. Existing Installation & Version Detection
-# ------------------------------------------------------------------------------
 resolve_install_dir() {
   if [ -n "${CUSTOM_DIR}" ]; then
     INSTALL_DIR="${CUSTOM_DIR}"
@@ -288,27 +256,7 @@ resolve_install_dir() {
     else
       INSTALL_DIR="${HOME}/Applications/ModdyLauncher.app"
     fi
-  elif [ "${OS}" = "windows" ]; then
-    local local_app_data="${LOCALAPPDATA:-}"
-    if [ -n "${local_app_data}" ] && command -v cygpath >/dev/null 2>&1; then
-      local_app_data="$(cygpath -u "${local_app_data}")"
-    fi
-    local user_dir="${local_app_data:-${HOME}/AppData/Local}/Programs/ModdyLauncher"
-    local prog_files="${PROGRAMFILES:-}"
-    if [ -n "${prog_files}" ] && command -v cygpath >/dev/null 2>&1; then
-      prog_files="$(cygpath -u "${prog_files}")"
-    fi
-    local sys_dir="${prog_files:+${prog_files}/ModdyLauncher}"
-
-    if [ -d "${user_dir}" ]; then
-      INSTALL_DIR="${user_dir}"
-    elif [ -n "${sys_dir}" ] && [ -d "${sys_dir}" ]; then
-      INSTALL_DIR="${sys_dir}"
-    else
-      INSTALL_DIR="${user_dir}"
-    fi
   else
-    # Linux: prefer updating an existing installation if found; otherwise user-local path (no sudo)
     if [ -d "/opt/ModdyLauncher" ]; then
       INSTALL_DIR="/opt/ModdyLauncher"
     elif [ -d "${HOME}/.local/share/ModdyLauncher" ]; then
@@ -321,9 +269,7 @@ resolve_install_dir() {
 
 detect_installed_version() {
   INSTALLED_VERSION=""
-  if [ ! -d "${INSTALL_DIR}" ]; then
-    return
-  fi
+  [ -d "${INSTALL_DIR}" ] || return
 
   if [ "${OS}" = "macos" ] && [ -f "${INSTALL_DIR}/Contents/Info.plist" ]; then
     if command -v defaults >/dev/null 2>&1; then
@@ -358,48 +304,18 @@ check_version_status() {
 }
 
 # ------------------------------------------------------------------------------
-# 3. Running Process Detection
+# 3. Running Process Handling
 # ------------------------------------------------------------------------------
 check_running_process() {
-  if [ "${OS}" = "windows" ]; then
-    if command -v tasklist.exe >/dev/null 2>&1; then
-      if tasklist.exe //FI "IMAGENAME eq ModdyLauncher.exe" 2>/dev/null | grep -qi "ModdyLauncher.exe"; then
-        warn "ModdyLauncher.exe appears to be currently running."
-        if confirm_yes_no "Close ModdyLauncher gracefully before updating? [y/N]" "n"; then
-          info "Requesting graceful close..."
-          taskkill.exe //IM ModdyLauncher.exe >/dev/null 2>&1 || true
-          sleep 2
-          if tasklist.exe //FI "IMAGENAME eq ModdyLauncher.exe" 2>/dev/null | grep -qi "ModdyLauncher.exe"; then
-            warn "ModdyLauncher.exe is still running."
-            if confirm_yes_no "Force close ModdyLauncher.exe? [y/N]" "n"; then
-              taskkill.exe //F //IM ModdyLauncher.exe >/dev/null 2>&1 || true
-              sleep 1
-            else
-              die "Aborted. Please close ModdyLauncher manually and run the installer again."
-            fi
-          fi
-          success "ModdyLauncher closed."
-        else
-          die "Aborted. Please close ModdyLauncher manually and run the installer again."
-        fi
-      fi
-    fi
-    return
-  fi
-
-  if ! command -v pgrep >/dev/null 2>&1; then
-    return
-  fi
+  command -v pgrep >/dev/null 2>&1 || return
 
   local pids
   pids="$(pgrep -fi "ModdyLauncher" 2>/dev/null | grep -vw "$$" | grep -vw "${PPID}" || true)"
-  if [ -z "${pids}" ]; then
-    return
-  fi
+  [ -n "${pids}" ] || return
 
-  warn "ModdyLauncher appears to be currently running (PID(s): $(printf "%s" "${pids}" | tr '\n' ' '))."
+  warn "ModdyLauncher is currently running (PID(s): $(printf "%s" "${pids}" | tr '\n' ' '))."
   if confirm_yes_no "Close ModdyLauncher gracefully before updating? [y/N]" "n"; then
-    info "Sending graceful termination signal (SIGTERM)..."
+    info "Sending SIGTERM..."
     # shellcheck disable=SC2086
     kill -TERM ${pids} 2>/dev/null || true
 
@@ -428,7 +344,7 @@ check_running_process() {
 }
 
 # ------------------------------------------------------------------------------
-# 4. Transparent Privilege / Permission Handling
+# 4. Transparent Elevation
 # ------------------------------------------------------------------------------
 check_permissions() {
   local parent_dir
@@ -447,14 +363,6 @@ check_permissions() {
 
   if [ "${needs_elev}" -eq 1 ]; then
     echo ""
-    if [ "${OS}" = "windows" ]; then
-      warn "Administrator permissions are required."
-      printf "  %bReason:%b The target directory is not writable by your current user.\n" "${C_BOLD}" "${C_RESET}"
-      printf "  %bTarget:%b %s\n" "${C_BOLD}" "${C_RESET}" "$(to_win_path "${INSTALL_DIR}")"
-      echo ""
-      die "Please re-run Git Bash as Administrator, or pass --dir \"\$LOCALAPPDATA/Programs/ModdyLauncher\" to install without elevation."
-    fi
-
     warn "Elevated permissions (sudo) are required."
     printf "  %bReason:%b The target directory is not writable by your current user (%s).\n" "${C_BOLD}" "${C_RESET}" "$(id -un)"
     printf "  %bTarget:%b %s\n" "${C_BOLD}" "${C_RESET}" "${INSTALL_DIR}"
@@ -477,29 +385,8 @@ run_priv() {
 }
 
 # ------------------------------------------------------------------------------
-# 5. Download, Extract & Safe Atomic-Style Replacement
+# 5. Fast Portable Replace
 # ------------------------------------------------------------------------------
-extract_archive() {
-  local archive_path="$1"
-  local extract_dir="$2"
-
-  if [ "${ARCHIVE_EXT}" = ".zip" ]; then
-    if command -v unzip >/dev/null 2>&1; then
-      unzip -q "${archive_path}" -d "${extract_dir}"
-    elif command -v powershell.exe >/dev/null 2>&1; then
-      local win_archive win_extract
-      win_archive="$(to_win_path "${archive_path}")"
-      win_extract="$(to_win_path "${extract_dir}")"
-      powershell.exe -NoProfile -Command "Expand-Archive -Path '${win_archive}' -DestinationPath '${win_extract}' -Force"
-    else
-      die "Neither 'unzip' nor 'powershell.exe' is available to extract ${ASSET_NAME}."
-    fi
-  else
-    require_cmd tar
-    tar -xzf "${archive_path}" -C "${extract_dir}"
-  fi
-}
-
 download_and_install() {
   local archive_path="${TMP_DIR}/${ASSET_NAME}"
   local extract_dir="${TMP_DIR}/extract"
@@ -510,10 +397,9 @@ download_and_install() {
     || die "Download failed for ${ASSET_URL}"
 
   info "Extracting archive..."
-  extract_archive "${archive_path}" "${extract_dir}" \
+  tar -xzf "${archive_path}" -C "${extract_dir}" \
     || die "Failed to extract ${ASSET_NAME}"
 
-  # Determine payload root inside the extracted archive
   local payload_src=""
   if [ "${OS}" = "macos" ]; then
     payload_src="$(find "${extract_dir}" -maxdepth 2 -name "*.app" -type d | head -n 1 || true)"
@@ -534,19 +420,17 @@ download_and_install() {
   stage_dir="${INSTALL_DIR}.new.$$"
   backup_dir="${INSTALL_DIR}.bak.$$"
 
-  info "Installing to ${INSTALL_DIR} (user data & instances are never touched)..."
+  info "Installing to ${INSTALL_DIR} (user data in ~/.ModdyLauncher is never touched)..."
   run_priv mkdir -p "${parent_dir}"
   run_priv rm -rf "${stage_dir}" "${backup_dir}"
   run_priv cp -a "${payload_src}" "${stage_dir}"
 
-  # Record installed version metadata
   if [ "${OS}" = "macos" ] && [ -d "${stage_dir}/Contents/Resources" ]; then
     printf "%s\n" "${LATEST_VERSION}" | run_priv tee "${stage_dir}/Contents/Resources/${VERSION_FILE_NAME}" >/dev/null
   else
     printf "%s\n" "${LATEST_VERSION}" | run_priv tee "${stage_dir}/${VERSION_FILE_NAME}" >/dev/null
   fi
 
-  # Atomic-style directory swap with rollback on failure
   if [ -e "${INSTALL_DIR}" ]; then
     run_priv mv "${INSTALL_DIR}" "${backup_dir}"
   fi
@@ -559,29 +443,15 @@ download_and_install() {
 
   [ -e "${backup_dir}" ] && run_priv rm -rf "${backup_dir}" || true
 
-  # Platform-specific post-install permissions & convenience links
   if [ "${OS}" = "macos" ]; then
     if [ -d "${INSTALL_DIR}/Contents/MacOS" ]; then
       run_priv chmod +x "${INSTALL_DIR}/Contents/MacOS/"* 2>/dev/null || true
     fi
     if command -v xattr >/dev/null 2>&1; then
       if xattr -p com.apple.quarantine "${INSTALL_DIR}" >/dev/null 2>&1; then
-        info "Removing macOS quarantine attribute (xattr -cr) from ${INSTALL_DIR}..."
+        info "Removing macOS Gatekeeper quarantine attribute (xattr -cr) from ${INSTALL_DIR}..."
         run_priv xattr -cr "${INSTALL_DIR}" 2>/dev/null || true
       fi
-    fi
-  elif [ "${OS}" = "windows" ]; then
-    if [ -f "${INSTALL_DIR}/ModdyLauncher.exe" ] && command -v powershell.exe >/dev/null 2>&1; then
-      local win_exe win_dir
-      win_exe="$(to_win_path "${INSTALL_DIR}/ModdyLauncher.exe")"
-      win_dir="$(to_win_path "${INSTALL_DIR}")"
-      powershell.exe -NoProfile -Command "
-        \$ws = New-Object -ComObject WScript.Shell;
-        \$sc = \$ws.CreateShortcut(\"\$env:APPDATA\\Microsoft\\Windows\\Start Menu\\Programs\\ModdyLauncher.lnk\");
-        \$sc.TargetPath = '${win_exe}';
-        \$sc.WorkingDirectory = '${win_dir}';
-        \$sc.Save()
-      " >/dev/null 2>&1 && info "Start Menu shortcut updated." || true
     fi
   else
     local bin_path=""
@@ -608,14 +478,10 @@ download_and_install() {
 print_summary() {
   echo ""
   success "ModdyLauncher v${LATEST_VERSION} installed successfully!"
-  if [ "${OS}" = "windows" ]; then
-    printf "  %bLocation:%b %s\n" "${C_BOLD}" "${C_RESET}" "$(to_win_path "${INSTALL_DIR}")"
-    printf "  %bLaunch:%b   %s\\ModdyLauncher.exe\n" "${C_BOLD}" "${C_RESET}" "$(to_win_path "${INSTALL_DIR}")"
-  elif [ "${OS}" = "macos" ]; then
-    printf "  %bLocation:%b %s\n" "${C_BOLD}" "${C_RESET}" "${INSTALL_DIR}"
+  printf "  %bLocation:%b %s\n" "${C_BOLD}" "${C_RESET}" "${INSTALL_DIR}"
+  if [ "${OS}" = "macos" ]; then
     printf "  %bLaunch:%b   open \"%s\"\n" "${C_BOLD}" "${C_RESET}" "${INSTALL_DIR}"
   else
-    printf "  %bLocation:%b %s\n" "${C_BOLD}" "${C_RESET}" "${INSTALL_DIR}"
     printf "  %bLaunch:%b   %s/.local/bin/moddylauncher\n" "${C_BOLD}" "${C_RESET}" "${HOME}"
   fi
   echo ""
@@ -624,6 +490,7 @@ print_summary() {
 main() {
   parse_args "$@"
   require_cmd curl
+  require_cmd tar
 
   detect_platform
   fetch_latest_release

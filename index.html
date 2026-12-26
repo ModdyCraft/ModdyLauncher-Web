@@ -211,36 +211,43 @@
       </div>
     </section>
 
-    <!-- Universal Quick Install (Single Command) -->
+    <!-- Quick Install (Auto-Detected Native Terminal Command) -->
     <section id="quick-install" class="section">
       <div class="container">
-        <div class="section-head">
-          <h2>Instalación rápida (Universal)</h2>
-          <p>Un solo comando para instalar o actualizar ModdyLauncher. Detecta tu sistema operativo y arquitectura automáticamente.</p>
+        <div class="section-head section-head-row">
+          <div>
+            <h2>Instalación rápida (Terminal)</h2>
+            <p id="universal-subtitle">Comando nativo para instalar o actualizar ModdyLauncher desde la terminal.</p>
+          </div>
+
+          <div class="os-tabs" role="tablist" aria-label="Seleccionar sistema operativo">
+            <button type="button" class="os-tab active" data-universal-os="windows" role="tab" aria-selected="true">Windows</button>
+            <button type="button" class="os-tab" data-universal-os="unix" role="tab" aria-selected="false">Linux &amp; macOS</button>
+          </div>
         </div>
 
         <div class="universal-card">
           <div class="code-box code-box-lg">
-            <code id="cmd-universal">curl -fsSL https://raw.githubusercontent.com/ModdyCraft/ModdyLauncher-Web/refs/heads/main/install.sh | bash</code>
+            <code id="cmd-universal">irm https://moddycraft.github.io/ModdyLauncher-Web/install.ps1 | iex</code>
             <button type="button" class="copy-btn" data-copy-target="cmd-universal">Copiar</button>
           </div>
 
-          <p class="universal-note">
-            Funciona directamente en <strong>Linux</strong> y <strong>macOS</strong> (Terminal), y en <strong>Windows</strong> mediante <strong>Git Bash</strong>.
+          <p class="universal-note" id="universal-note">
+            Ejecuta este comando en <strong>PowerShell</strong>. Instala o actualiza la versión portable sin requerir administrador por defecto.
           </p>
 
           <div class="universal-actions">
-            <a href="./install.sh" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
-              Ver código del script (install.sh)
+            <a id="universal-source-link" href="./install.ps1" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+              Ver código del script (install.ps1)
             </a>
-            <a href="https://github.com/ModdyCraft/ModdyLauncher-Web/blob/main/install.sh" target="_blank" rel="noopener noreferrer" class="text-link">
+            <a id="universal-github-link" href="https://github.com/ModdyCraft/ModdyLauncher-Web/blob/main/install.ps1" target="_blank" rel="noopener noreferrer" class="text-link">
               Auditar en GitHub →
             </a>
           </div>
 
           <ul class="universal-highlights" aria-label="Qué hace el script">
-            <li>Detecta Linux, macOS o Windows (x64 / arm64) y descarga el paquete portable más reciente.</li>
-            <li>Compara tu versión instalada y actualiza solo si hay una nueva versión.</li>
+            <li>Detecta tu arquitectura y descarga el paquete portable más reciente de GitHub Releases.</li>
+            <li>Compara tu versión instalada y omite la descarga si ya estás al día.</li>
             <li>Conserva intactos tus mundos, instancias y configuraciones en <code>~/.ModdyLauncher</code>.</li>
             <li>Avisa y pide confirmación antes de cerrar la app o solicitar permisos elevados.</li>
           </ul>

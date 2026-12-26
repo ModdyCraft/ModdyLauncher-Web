@@ -425,6 +425,57 @@
       tab.addEventListener("click", () => selectInstallOs(tab.getAttribute("data-install-os")));
     });
 
+    // Auto-detected native terminal installer switcher (Windows PowerShell vs Linux/macOS)
+    const siteUrl = cfg.siteUrl || "https://moddycraft.github.io/ModdyLauncher-Web";
+    const webRepo = cfg.webRepo || "ModdyCraft/ModdyLauncher-Web";
+    const univTabs = document.querySelectorAll("[data-universal-os]");
+    const univCmd = document.getElementById("cmd-universal");
+    const univNote = document.getElementById("universal-note");
+    const univSrcLink = document.getElementById("universal-source-link");
+    const univGhLink = document.getElementById("universal-github-link");
+    const univSub = document.getElementById("universal-subtitle");
+
+    const nativeInstallers = {
+      windows: {
+        cmd: `irm ${siteUrl}/install.ps1 | iex`,
+        note: "Ejecuta este comando en <strong>PowerShell</strong>. Instala o actualiza la versión portable sin requerir administrador por defecto.",
+        file: "install.ps1",
+      },
+      unix: {
+        cmd: `curl -fsSL ${siteUrl}/install.sh | bash`,
+        note: "Ejecuta este comando en <strong>Terminal</strong> (Linux o macOS). Detecta tu sistema y arquitectura automáticamente.",
+        file: "install.sh",
+      },
+    };
+
+    function selectUniversalOs(target) {
+      const key = target === "unix" ? "unix" : "windows";
+      const spec = nativeInstallers[key];
+      univTabs.forEach((t) => {
+        const active = t.getAttribute("data-universal-os") === key;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      if (univCmd) univCmd.textContent = spec.cmd;
+      if (univNote) univNote.innerHTML = spec.note;
+      if (univSrcLink) {
+        univSrcLink.href = `./${spec.file}`;
+        univSrcLink.textContent = `Ver código del script (${spec.file})`;
+      }
+      if (univGhLink) {
+        univGhLink.href = `https://github.com/${webRepo}/blob/main/${spec.file}`;
+      }
+    }
+
+    selectUniversalOs(client.os === "linux" || client.os === "macos" ? "unix" : "windows");
+    if (univSub && ["windows", "linux", "macos"].includes(client.os)) {
+      univSub.textContent = `Detectamos ${client.label}. Usa este comando nativo para instalar o actualizar ModdyLauncher.`;
+    }
+
+    univTabs.forEach((tab) => {
+      tab.addEventListener("click", () => selectUniversalOs(tab.getAttribute("data-universal-os")));
+    });
+
     // 1-click copy buttons
     document.querySelectorAll("[data-copy-target]").forEach((btn) => {
       btn.addEventListener("click", async () => {
