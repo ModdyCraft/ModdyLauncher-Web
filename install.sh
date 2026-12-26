@@ -234,14 +234,14 @@ PYEOF
 resolve_install_dir() {
   if [ -n "${CUSTOM_DIR}" ]; then
     INSTALL_DIR="${CUSTOM_DIR}"
-    return
+    return 0
   fi
 
   if [ "${OS}" = "macos" ]; then
     if [ -d "/Applications/ModdyLauncher.app" ]; then
       INSTALL_DIR="/Applications/ModdyLauncher.app"
     elif [ -d "${HOME}/Applications/ModdyLauncher.app" ]; then
-      INSTALL_DIR="${HOME}/Applications/ModdyLauncher.app"
+      INSTALL_DIR="/Applications/ModdyLauncher.app"
     elif [ -w "/Applications" ]; then
       INSTALL_DIR="/Applications/ModdyLauncher.app"
     else
@@ -260,7 +260,7 @@ resolve_install_dir() {
 
 detect_installed_version() {
   INSTALLED_VERSION=""
-  [ -d "${INSTALL_DIR}" ] || return
+  [ -d "${INSTALL_DIR}" ] || return 0
 
   if [ "${OS}" = "macos" ] && [ -f "${INSTALL_DIR}/Contents/Info.plist" ]; then
     if command -v defaults >/dev/null 2>&1; then
@@ -301,11 +301,11 @@ check_version_status() {
 # 3. Running Process Handling
 # ------------------------------------------------------------------------------
 check_running_process() {
-  command -v pgrep >/dev/null 2>&1 || return
+  command -v pgrep >/dev/null 2>&1 || return 0
 
   local pids
   pids="$(pgrep -fi "ModdyLauncher" 2>/dev/null | grep -vw "$$" | grep -vw "${PPID}" || true)"
-  [ -n "${pids}" ] || return
+  [ -n "${pids}" ] || return 0
 
   warn "ModdyLauncher is currently running (PID(s): $(printf "%s" "${pids}" | tr '\n' ' '))."
   if confirm_yes_no "Close ModdyLauncher gracefully before updating? [y/N]" "n"; then
@@ -382,8 +382,8 @@ run_priv() {
 # 5. Desktop Entry (Linux)
 # ------------------------------------------------------------------------------
 update_desktop_entry() {
-  [ "${OS}" = "linux" ] || return
-  [ -n "${DETECTED_BIN}" ] || return
+  [ "${OS}" = "linux" ] || return 0
+  [ -n "${DETECTED_BIN}" ] || return 0
 
   local apps_dir="${HOME}/.local/share/applications"
   DESKTOP_FILE="${apps_dir}/moddylauncher.desktop"
