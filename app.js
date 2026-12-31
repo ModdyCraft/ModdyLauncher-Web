@@ -201,6 +201,7 @@
     if (client.os === "windows" && grouped.windows.length) {
       const best = grouped.windows[0];
       btn.href = best.asset.browser_download_url;
+      btn.removeAttribute("target");
       btn.removeAttribute("aria-disabled");
       label.textContent = "Descargar para Windows";
       meta.textContent = `${best.asset.name} · ${formatBytes(best.asset.size)} · ${tag}`;
@@ -210,6 +211,7 @@
     if (client.os === "linux" && grouped.linux.length) {
       const best = grouped.linux[0];
       btn.href = best.asset.browser_download_url;
+      btn.removeAttribute("target");
       btn.removeAttribute("aria-disabled");
       label.textContent = "Descargar para Linux";
       meta.textContent = `${best.asset.name} · ${formatBytes(best.asset.size)} · ${tag}`;
@@ -220,6 +222,7 @@
       if (grouped.macos.length) {
         const best = grouped.macos[0];
         btn.href = best.asset.browser_download_url;
+        btn.removeAttribute("target");
         btn.removeAttribute("aria-disabled");
         label.textContent = "Descargar para macOS";
         meta.textContent = `${best.asset.name} · ${formatBytes(best.asset.size)} · ${tag}`;
@@ -249,10 +252,23 @@
     const appImg = grouped.linux.find((i) => i.asset.name.toLowerCase().endsWith(".appimage"));
     const appImgEl = document.getElementById("cmd-linux-appimage");
     if (appImg && appImgEl) appImgEl.textContent = `chmod +x ${appImg.asset.name} && ./${appImg.asset.name}`;
+
+    const tar = grouped.linux.find((i) => {
+      const lower = i.asset.name.toLowerCase();
+      return lower.endsWith(".tar.gz") || lower.endsWith(".tgz");
+    });
+    const tarEl = document.getElementById("cmd-linux-tar");
+    if (tar && tarEl) tarEl.textContent = `tar -xzf ${tar.asset.name}`;
+  }
+
+  function hasClassifiedAssets(release) {
+    if (!release || !Array.isArray(release.assets) || !release.assets.length) return false;
+    const grouped = classifyAssets(release.assets);
+    return grouped.windows.length > 0 || grouped.linux.length > 0 || grouped.macos.length > 0;
   }
 
   function renderAll(data, sourceLabel) {
-    const release = data.release || cfg.fallbackRelease;
+    const release = hasClassifiedAssets(data.release) ? data.release : cfg.fallbackRelease;
     const tag = release.tag_name || cfg.fallbackRelease.tag_name;
     const dateStr = formatDateEs(release.published_at);
     const grouped = classifyAssets(release.assets);
@@ -311,6 +327,9 @@
       if (!parsed || !parsed.timestamp || Date.now() - parsed.timestamp > cfg.cacheTtlMs) {
         return null;
       }
+      if (!parsed.payload || !hasClassifiedAssets(parsed.payload.release)) {
+        return null;
+      }
       return parsed.payload;
     } catch {
       return null;
@@ -346,11 +365,20 @@
 
       let release = null;
       if (latestRes.ok) {
-        release = await latestRes.json();
-      } else if (listRes.ok) {
-        const list = await listRes.clone().json();
-        if (Array.isArray(list)) {
-          release = list.find((r) => !r.draft && Array.isArray(r.assets) && r.assets.length > 0) || null;
+        const candidate = await latestRes.json();
+        if (hasClassifiedAssets(candidate)) {
+          release = candidate;
+        }
+      }
+
+      let releases = null;
+      if (listRes.ok) {
+        const parsedList = await listRes.json();
+        if (Array.isArray(parsedList)) {
+          releases = parsedList;
+          if (!release) {
+            release = releases.find((r) => !r.draft && hasClassifiedAssets(r)) || null;
+          }
         }
       }
 
@@ -366,13 +394,10 @@
       }
 
       let totalDownloads = 0;
-      if (listRes.ok) {
-        const releases = await listRes.json();
-        if (Array.isArray(releases)) {
-          for (const rel of releases) {
-            for (const a of rel.assets || []) {
-              totalDownloads += a.download_count || 0;
-            }
+      if (Array.isArray(releases)) {
+        for (const rel of releases) {
+          for (const a of rel.assets || []) {
+            totalDownloads += a.download_count || 0;
           }
         }
       }

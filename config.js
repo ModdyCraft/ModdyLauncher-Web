@@ -7,7 +7,7 @@ window.MODDY_CONFIG = {
   webRepo: "ModdyCraft/ModdyLauncher-Web",
   siteUrl: "https://moddycraft.github.io/ModdyLauncher-Web",
   discordUrl: "https://discord.gg/7as4nD5aU6",
-  cacheKey: "moddylauncher_github_cache_v2",
+  cacheKey: "moddylauncher_github_cache_v3",
   cacheTtlMs: 15 * 60 * 1000, // 15 minutes
 
   // Ordered asset classification rules (matched against lowercase asset filename)
@@ -23,30 +23,30 @@ window.MODDY_CONFIG = {
     { os: "linux", test: (n) => n.includes("linux") && (n.endsWith(".tar.gz") || n.endsWith(".tgz")), label: "Portable Linux (.tar.gz)", arch: "x64", primary: false, order: 3 },
 
     // macOS
-    { os: "macos", test: (n) => n.includes("arm64") && n.endsWith(".dmg"), label: "macOS Apple Silicon (.dmg)", arch: "arm64", primary: true, order: 1 },
-    { os: "macos", test: (n) => (n.includes("x64") || n.includes("intel")) && n.endsWith(".dmg"), label: "macOS Intel (.dmg)", arch: "x64", primary: false, order: 2 },
+    { os: "macos", test: (n) => (n.includes("arm64") || n.includes("aarch64")) && n.endsWith(".dmg"), label: "macOS Apple Silicon (.dmg)", arch: "arm64", primary: true, order: 1 },
+    { os: "macos", test: (n) => (n.includes("x64") || n.includes("intel") || n.includes("amd64")) && n.endsWith(".dmg"), label: "macOS Intel (.dmg)", arch: "x64", primary: false, order: 2 },
     { os: "macos", test: (n) => n.endsWith(".dmg"), label: "Instalador macOS (.dmg)", arch: "universal", primary: true, order: 1 },
-    { os: "macos", test: (n) => n.includes("macos") && n.includes("arm64") && n.endsWith(".tar.gz"), label: "Portable macOS Apple Silicon (.tar.gz)", arch: "arm64", primary: false, order: 3 },
-    { os: "macos", test: (n) => n.includes("macos") && n.includes("x64") && n.endsWith(".tar.gz"), label: "Portable macOS Intel (.tar.gz)", arch: "x64", primary: false, order: 4 },
+    { os: "macos", test: (n) => (n.includes("macos") || n.includes("darwin") || n.includes("osx")) && (n.includes("arm64") || n.includes("aarch64")) && n.endsWith(".tar.gz"), label: "Portable macOS Apple Silicon (.tar.gz)", arch: "arm64", primary: false, order: 3 },
+    { os: "macos", test: (n) => (n.includes("macos") || n.includes("darwin") || n.includes("osx")) && (n.includes("x64") || n.includes("intel") || n.includes("amd64")) && n.endsWith(".tar.gz"), label: "Portable macOS Intel (.tar.gz)", arch: "x64", primary: false, order: 4 },
   ],
 
   // Static fallback when GitHub API is unreachable or rate-limited
   fallbackRelease: {
-    tag_name: "v1.2.0",
-    name: "ModdyLauncher v1.2.0",
+    tag_name: "v1.3.0",
+    name: "ModdyLauncher v1.3.0",
     prerelease: false,
-    published_at: "2026-12-26T03:26:16Z",
-    html_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/tag/v1.2.0",
-    body: "### Novedades de ModdyLauncher v1.2.0\n\n- Soporte oficial para **Windows**, **Linux** y **macOS** (Apple Silicon y Intel).\n- Interfaz oscura moderna, personalización OLED y gestión multi-loader (Vanilla, Fabric, Forge, NeoForge, Quilt).\n- Buscador integrado de **Modrinth** y **CurseForge**, importación `.mrpack`, visor/editor de skins 3D y consola embebida.",
+    published_at: "2026-12-30T18:17:53Z",
+    html_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/tag/v1.3.0",
+    body: "### Novedades de ModdyLauncher v1.3.0\n\n- **Auto-Updater obligatorio en dos pasos:** descarga y verifica actualizaciones automáticas con SHA-256 sin tocar tus mundos ni configuraciones.\n- **Almacenamiento autónomo sin SQLite:** elimina `db.db`, reduce >10 MB el paquete y gestiona instancias directamente con `instance.json`.\n- **Integración nativa de `.moddyinst`:** doble clic para importar modpacks e instancias en 1 clic en Windows, Linux y macOS.\n- **Rediseño visual y temas `System` / `Light` / `Dark`:** arranque ultrarrápido, tope seguro de RAM, Discord Rich Presence, diagnóstico de crashes y backups.",
     assets: [
-      { name: "ModdyLauncher-1.2.0-windows-x64.msi", size: 87525009, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.2.0/ModdyLauncher-1.2.0-windows-x64.msi" },
-      { name: "ModdyLauncher-1.2.0-windows-x64.zip", size: 86159656, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.2.0/ModdyLauncher-1.2.0-windows-x64.zip" },
-      { name: "ModdyLauncher-1.2.0-linux-x64.deb", size: 80964342, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.2.0/ModdyLauncher-1.2.0-linux-x64.deb" },
-      { name: "ModdyLauncher-1.2.0-linux-x64.tar.gz", size: 91556704, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.2.0/ModdyLauncher-1.2.0-linux-x64.tar.gz" },
-      { name: "ModdyLauncher-1.2.0-macos-arm64.dmg", size: 97812804, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.2.0/ModdyLauncher-1.2.0-macos-arm64.dmg" },
-      { name: "ModdyLauncher-1.2.0-macos-x64.dmg", size: 99286049, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.2.0/ModdyLauncher-1.2.0-macos-x64.dmg" },
-      { name: "ModdyLauncher-1.2.0-macos-arm64.tar.gz", size: 92881497, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.2.0/ModdyLauncher-1.2.0-macos-arm64.tar.gz" },
-      { name: "ModdyLauncher-1.2.0-macos-x64.tar.gz", size: 93837524, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.2.0/ModdyLauncher-1.2.0-macos-x64.tar.gz" },
+      { name: "ModdyLauncher-1.3.0-windows-x64.msi", size: 75269156, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-windows-x64.msi" },
+      { name: "ModdyLauncher-1.3.0-windows-x64.zip", size: 73914717, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-windows-x64.zip" },
+      { name: "ModdyLauncher-1.3.0-linux-x64.deb", size: 68717572, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-linux-x64.deb" },
+      { name: "ModdyLauncher-1.3.0-linux-x64.tar.gz", size: 79316135, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-linux-x64.tar.gz" },
+      { name: "ModdyLauncher-1.3.0-macos-arm64.dmg", size: 85515639, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-macos-arm64.dmg" },
+      { name: "ModdyLauncher-1.3.0-macos-x64.dmg", size: 87054310, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-macos-x64.dmg" },
+      { name: "ModdyLauncher-1.3.0-macos-arm64.tar.gz", size: 80655012, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-macos-arm64.tar.gz" },
+      { name: "ModdyLauncher-1.3.0-macos-x64.tar.gz", size: 81620124, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-macos-x64.tar.gz" },
     ],
   },
 };
