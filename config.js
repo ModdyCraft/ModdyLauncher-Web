@@ -7,8 +7,8 @@ window.MODDY_CONFIG = {
   webRepo: "ModdyCraft/ModdyLauncher-Web",
   siteUrl: "https://moddycraft.github.io/ModdyLauncher-Web",
   discordUrl: "https://discord.gg/7as4nD5aU6",
-  cacheKey: "moddylauncher_github_cache_v3",
-  cacheTtlMs: 15 * 60 * 1000, // 15 minutes
+  cacheKey: "moddylauncher_github_cache_v4",
+  cacheTtlMs: 5 * 60 * 1000, // 5 minutes
 
   // Ordered asset classification rules (matched against lowercase asset filename)
   assetRules: [
@@ -32,21 +32,21 @@ window.MODDY_CONFIG = {
 
   // Static fallback when GitHub API is unreachable or rate-limited
   fallbackRelease: {
-    tag_name: "v1.3.0",
-    name: "ModdyLauncher v1.3.0",
+    tag_name: "v1.3.8",
+    name: "ModdyLauncher v1.3.8",
     prerelease: false,
-    published_at: "2026-12-30T18:17:53Z",
-    html_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/tag/v1.3.0",
-    body: "### Novedades de ModdyLauncher v1.3.0\n\n- **Auto-Updater obligatorio en dos pasos:** descarga y verifica actualizaciones automáticas con SHA-256 sin tocar tus mundos ni configuraciones.\n- **Almacenamiento autónomo sin SQLite:** elimina `db.db`, reduce >10 MB el paquete y gestiona instancias directamente con `instance.json`.\n- **Integración nativa de `.moddyinst`:** doble clic para importar modpacks e instancias en 1 clic en Windows, Linux y macOS.\n- **Rediseño visual y temas `System` / `Light` / `Dark`:** arranque ultrarrápido, tope seguro de RAM, Discord Rich Presence, diagnóstico de crashes y backups.",
+    published_at: "2027-01-01T02:51:48Z",
+    html_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/tag/v1.3.8",
+    body: "## ModdyLauncher v1.3.8",
     assets: [
-      { name: "ModdyLauncher-1.3.0-windows-x64.msi", size: 75269156, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-windows-x64.msi" },
-      { name: "ModdyLauncher-1.3.0-windows-x64.zip", size: 73914717, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-windows-x64.zip" },
-      { name: "ModdyLauncher-1.3.0-linux-x64.deb", size: 68717572, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-linux-x64.deb" },
-      { name: "ModdyLauncher-1.3.0-linux-x64.tar.gz", size: 79316135, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-linux-x64.tar.gz" },
-      { name: "ModdyLauncher-1.3.0-macos-arm64.dmg", size: 85515639, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-macos-arm64.dmg" },
-      { name: "ModdyLauncher-1.3.0-macos-x64.dmg", size: 87054310, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-macos-x64.dmg" },
-      { name: "ModdyLauncher-1.3.0-macos-arm64.tar.gz", size: 80655012, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-macos-arm64.tar.gz" },
-      { name: "ModdyLauncher-1.3.0-macos-x64.tar.gz", size: 81620124, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.0/ModdyLauncher-1.3.0-macos-x64.tar.gz" },
+      { name: "ModdyLauncher-1.3.8-windows-x64.msi", size: 75301925, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.8/ModdyLauncher-1.3.8-windows-x64.msi" },
+      { name: "ModdyLauncher-1.3.8-windows-x64.zip", size: 73947716, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.8/ModdyLauncher-1.3.8-windows-x64.zip" },
+      { name: "ModdyLauncher-1.3.8-linux-x64.deb", size: 68752016, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.8/ModdyLauncher-1.3.8-linux-x64.deb" },
+      { name: "ModdyLauncher-1.3.8-linux-x64.tar.gz", size: 79346757, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.8/ModdyLauncher-1.3.8-linux-x64.tar.gz" },
+      { name: "ModdyLauncher-1.3.8-macos-arm64.dmg", size: 85555149, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.8/ModdyLauncher-1.3.8-macos-arm64.dmg" },
+      { name: "ModdyLauncher-1.3.8-macos-x64.dmg", size: 87065049, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.8/ModdyLauncher-1.3.8-macos-x64.dmg" },
+      { name: "ModdyLauncher-1.3.8-macos-arm64.tar.gz", size: 80688656, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.8/ModdyLauncher-1.3.8-macos-arm64.tar.gz" },
+      { name: "ModdyLauncher-1.3.8-macos-x64.tar.gz", size: 81652803, download_count: 0, browser_download_url: "https://github.com/ModdyCraft/ModdyLauncher/releases/download/v1.3.8/ModdyLauncher-1.3.8-macos-x64.tar.gz" },
     ],
   },
 };

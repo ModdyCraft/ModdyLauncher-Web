@@ -318,53 +318,81 @@
     updateInstallCommands(grouped);
   }
 
-  // Cache helpers (15-minute TTL)
+  // Cache helpers (stale-while-revalidate with ETag support)
+  function isReleaseOlderThanFallback(release) {
+    const relTime = Date.parse(release && release.published_at);
+    const fbTime = Date.parse(cfg.fallbackRelease && cfg.fallbackRelease.published_at);
+    return Number.isFinite(relTime) && Number.isFinite(fbTime) && relTime < fbTime;
+  }
+
   function readCache() {
     try {
       const raw = localStorage.getItem(cfg.cacheKey);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.timestamp || Date.now() - parsed.timestamp > cfg.cacheTtlMs) {
+      if (!parsed || !parsed.payload || !hasClassifiedAssets(parsed.payload.release)) {
         return null;
       }
-      if (!parsed.payload || !hasClassifiedAssets(parsed.payload.release)) {
+      if (isReleaseOlderThanFallback(parsed.payload.release)) {
         return null;
       }
-      return parsed.payload;
+      return {
+        timestamp: parsed.timestamp || 0,
+        payload: parsed.payload,
+        etags: parsed.etags || {},
+      };
     } catch {
       return null;
     }
   }
 
-  function writeCache(payload) {
+  function writeCache(payload, etags) {
     try {
-      localStorage.setItem(cfg.cacheKey, JSON.stringify({ timestamp: Date.now(), payload }));
+      localStorage.setItem(
+        cfg.cacheKey,
+        JSON.stringify({ timestamp: Date.now(), payload, etags: etags || {} })
+      );
     } catch {
       // Ignore quota / privacy mode errors
     }
   }
 
-  async function fetchGitHubData() {
+  async function fetchWithEtag(url, etag) {
     const headers = { Accept: "application/vnd.github+json" };
+    if (etag) headers["If-None-Match"] = etag;
+    return fetch(url, { headers, cache: "no-cache" });
+  }
 
+  async function fetchGitHubData() {
     const cached = readCache();
+    const fallbackPayload = { release: cfg.fallbackRelease, stars: 0, totalDownloads: 0 };
+
+    // Immediate paint from cache or static fallback so page is never empty
     if (cached) {
-      renderAll(cached, "Datos en caché (GitHub API)");
-      return;
+      renderAll(cached.payload, "Verificando actualizaciones...");
+    } else {
+      renderAll(fallbackPayload, "Cargando desde GitHub...");
     }
 
-    // Immediate fallback render so page is never empty
-    renderAll({ release: cfg.fallbackRelease, stars: 0, totalDownloads: 0 }, "Cargando desde GitHub...");
+    const prevEtags = (cached && cached.etags) || {};
 
     try {
       const [latestRes, repoRes, listRes] = await Promise.all([
-        fetch(`${API_BASE}/releases/latest`, { headers }),
-        fetch(API_BASE, { headers }),
-        fetch(`${API_BASE}/releases?per_page=30`, { headers }),
+        fetchWithEtag(`${API_BASE}/releases/latest`, prevEtags.latest),
+        fetchWithEtag(API_BASE, prevEtags.repo),
+        fetchWithEtag(`${API_BASE}/releases?per_page=30`, prevEtags.list),
       ]);
 
+      const nextEtags = {
+        latest: latestRes.headers.get("etag") || prevEtags.latest || null,
+        repo: repoRes.headers.get("etag") || prevEtags.repo || null,
+        list: listRes.headers.get("etag") || prevEtags.list || null,
+      };
+
       let release = null;
-      if (latestRes.ok) {
+      if (latestRes.status === 304 && cached) {
+        release = cached.payload.release;
+      } else if (latestRes.ok) {
         const candidate = await latestRes.json();
         if (hasClassifiedAssets(candidate)) {
           release = candidate;
@@ -372,41 +400,47 @@
       }
 
       let releases = null;
-      if (listRes.ok) {
+      let totalDownloads = cached ? cached.payload.totalDownloads : 0;
+      if (listRes.status !== 304 && listRes.ok) {
         const parsedList = await listRes.json();
         if (Array.isArray(parsedList)) {
           releases = parsedList;
           if (!release) {
             release = releases.find((r) => !r.draft && hasClassifiedAssets(r)) || null;
           }
-        }
-      }
-
-      if (!release) {
-        renderAll({ release: cfg.fallbackRelease, stars: 0, totalDownloads: 0 }, "Modo respaldo local");
-        return;
-      }
-
-      let stars = 0;
-      if (repoRes.ok) {
-        const repoJson = await repoRes.json();
-        stars = repoJson.stargazers_count || 0;
-      }
-
-      let totalDownloads = 0;
-      if (Array.isArray(releases)) {
-        for (const rel of releases) {
-          for (const a of rel.assets || []) {
-            totalDownloads += a.download_count || 0;
+          totalDownloads = 0;
+          for (const rel of releases) {
+            for (const a of rel.assets || []) {
+              totalDownloads += a.download_count || 0;
+            }
           }
         }
       }
 
+      if (!release) {
+        if (cached) {
+          renderAll(cached.payload, "Datos en caché (GitHub API)");
+        } else {
+          renderAll(fallbackPayload, "Modo respaldo local");
+        }
+        return;
+      }
+
+      let stars = cached ? cached.payload.stars : 0;
+      if (repoRes.status !== 304 && repoRes.ok) {
+        const repoJson = await repoRes.json();
+        stars = repoJson.stargazers_count || 0;
+      }
+
       const payload = { release, stars, totalDownloads };
-      writeCache(payload);
+      writeCache(payload, nextEtags);
       renderAll(payload, "Sincronizado con GitHub API");
     } catch {
-      renderAll({ release: cfg.fallbackRelease, stars: 0, totalDownloads: 0 }, "Modo respaldo (sin conexión)");
+      if (cached) {
+        renderAll(cached.payload, "Datos en caché (sin conexión)");
+      } else {
+        renderAll(fallbackPayload, "Modo respaldo (sin conexión)");
+      }
     }
   }
 
